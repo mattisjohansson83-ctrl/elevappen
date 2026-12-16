@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F4FD8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Elevappen">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Elevappen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+html{-webkit-text-size-adjust:100%}body{margin:0;-webkit-tap-highlight-color:transparent;font-family:Inter,system-ui,sans-serif;color:#1B2230;background:#EEF1F5}
+button{font-family:inherit;cursor:pointer}
+textarea,input{font-family:inherit}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.25)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(180,35,24,.55)}50%{box-shadow:0 0 0 8px rgba(180,35,24,0)}}
+.blink{animation:blink 1s ease-in-out infinite}
+.glow{animation:glow 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.blink,.glow{animation:none}}
+a{color:#1F4FD8}a:hover{color:#163A9E}
+</style>
+</head>
+<body>
+<noscript><div style="max-width:560px;margin:60px auto;padding:24px;border:2px solid #1F4FD8;border-radius:16px;background:#fff;font-size:16px;line-height:1.5">
+<h1 style="margin:0 0 8px;font-size:22px">Öppna appen i en webbläsare</h1>
+<p style="margin:0">Den här vyn kan inte köra appen. Öppna webbadressen i Safari eller Chrome.</p>
+</div></noscript>
+<div id="app"></div>
+<template id="tpl">
+<div style="min-height: 100dvh; display: flex; flex-direction: column; background: #EEF1F5">
+
+<header style="position: sticky; top: 0; z-index: 20; background: #1F4FD8; color: #fff; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+  <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg>
+    <span style="font-size: 18px; font-weight: 700">Elevappen</span>
+  </div>
+  <div role="group" aria-label="Visa som" style="display: flex; background: rgba(255,255,255,0.18); border-radius: 10px; padding: 3px; gap: 3px">
+    <sc-for list="{{ modeTabs }}" as="mt" hint-placeholder-count="2">
+      <button onClick="{{ mt.go }}" aria-pressed="{{ mt.pressed }}" style="min-height: 38px; padding: 0 14px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; background: {{ mt.bg }}; color: {{ mt.fg }}">{{ mt.label }}</button>
+    </sc-for>
+  </div>
+</header>
+<div style="flex: 1; display: flex; flex-direction: column">
+
+<!-- ELEVENS TELEFON -->
+<sc-if value="{{ isElevMode }}" hint-placeholder-val="{{ true }}">
+  <div style="width: 100%; max-width: 560px; margin: 0 auto; background: #fff; display: flex; flex-direction: column; flex: 1; min-height: calc(100dvh - 58px)">
+    <div style="padding: 20px 20px 12px; display: flex; justify-content: space-between; align-items: center">
+      <div>
+        <div style="font-size: 13px; color: #4A5263">Tisdag 2 december</div>
+        <div style="font-size: 20px; font-weight: 700">Hej Alva</div>
+      </div>
+      <div style="width: 40px; height: 40px; border-radius: 50%; background: #E6ECFB; color: #1F4FD8; font-weight: 700; display: flex; align-items: center; justify-content: center">AS</div>
+    </div>
+
+    <sc-if value="{{ showBanner }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ openInfo }}" class="{{ bannerClass }}" style="margin: 0 20px 12px; min-height: 52px; border: none; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; text-align: left; background: {{ bannerBg }}; color: #fff">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"></path><path d="M12 10v5"></path><path d="M12 18h.01"></path></svg>
+        <span style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700">{{ bannerTitle }}</span><span style="font-size: 13px">Tryck för att läsa</span></span>
+      </button>
+    </sc-if>
+
+    <div style="flex-grow: 1; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 14px">
+
+    <sc-if value="{{ isInfo }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+          <div style="font-size: 18px; font-weight: 700">Information från skolan</div>
+          <button onClick="{{ toggleAllInfo }}" style="min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid #C3CAD6; background: #fff; font-size: 12px; font-weight: 600">{{ allInfoLabel }}</button>
+        </div>
+        <sc-for list="{{ infoList }}" as="m" hint-placeholder-count="3">
+          <div style="border: 2px solid {{ m.border }}; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; background: {{ m.bg }}">
+            <button onClick="{{ m.toggle }}" aria-expanded="{{ m.expanded }}" style="display: flex; gap: 8px; align-items: center; background: none; border: none; padding: 0; min-height: 36px; text-align: left; color: #1B2230">
+              <span style="font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; background: {{ m.chipBg }}; color: #fff; flex-shrink: 0">{{ m.prioLabel }}</span>
+              <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700">{{ m.title }}</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="flex-shrink: 0; transform: {{ m.rot }}"><path d="m6 9 6 6 6-6"></path></svg>
+            </button>
+            <sc-if value="{{ m.open }}" hint-placeholder-val="{{ true }}">
+              <div style="font-size: 14px; line-height: 1.5; white-space: pre-line">{{ m.text }}</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #4A5263">
+                <sc-if value="{{ m.isNew }}" hint-placeholder-val="{{ false }}"><span style="font-weight: 700; color: #1F4FD8">NY</span></sc-if>
+                <span>{{ m.date }} · {{ m.from }}</span>
+                <span>· Försvinner {{ m.until }}</span>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+        <sc-if value="{{ hasExpired }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size: 12px; color: #4A5263; text-align: center">{{ expiredNote }}</div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isKal }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+          <div style="font-size: 18px; font-weight: 700">Min kalender · v. 49</div>
+          <button onClick="{{ toggleForm }}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: none; background: #1F4FD8; color: #fff; font-size: 14px; font-weight: 600">{{ formBtn }}</button>
+        </div>
+
+        <sc-if value="{{ showForm }}" hint-placeholder-val="{{ false }}">
+          <div style="border: 2px solid #1F4FD8; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #F7F9FF">
+            <label for="ct" style="font-size: 13px; font-weight: 600">Vad?</label>
+            <input id="ct" value="{{ calTitle }}" onChange="{{ setCalTitle }}" placeholder="T.ex. Tandläkare" style="font-size: 14px; border: 1px solid #C3CAD6; border-radius: 10px; padding: 10px; min-height: 44px; box-sizing: border-box">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <sc-for list="{{ quick }}" as="q" hint-placeholder-count="4">
+                <button onClick="{{ q.pick }}" style="min-height: 34px; padding: 0 10px; border-radius: 999px; border: 1px solid #C3CAD6; background: #fff; font-size: 12px; font-weight: 600">{{ q.label }}</button>
+              </sc-for>
+            </div>
+            <div style="font-size: 13px; font-weight: 600">Dag</div>
+            <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px">
+              <sc-for list="{{ dayOpts }}" as="d" hint-placeholder-count="5">
+                <button onClick="{{ d.pick }}" style="min-height: 44px; border-radius: 10px; font-size: 13px; font-weight: 700; border: 2px solid {{ d.border }}; background: {{ d.bg }}; color: {{ d.fg }}">{{ d.label }}</button>
+              </sc-for>
+            </div>
+            <label for="ctime" style="font-size: 13px; font-weight: 600">Tid</label>
+            <input id="ctime" value="{{ calTime }}" onChange="{{ setCalTime }}" placeholder="10:00" style="font-size: 14px; border: 1px solid #C3CAD6; border-radius: 10px; padding: 10px; min-height: 44px; box-sizing: border-box; width: 120px">
+            <button onClick="{{ toggleNotify }}" aria-pressed="{{ notifyPressed }}" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 12px; border-radius: 12px; border: 2px solid {{ notifyBorder }}; background: {{ notifyBg }}; color: {{ notifyFg }}; text-align: left">
+              <span style="width: 52px; height: 30px; border-radius: 15px; background: {{ notifyTrack }}; position: relative; flex-shrink: 0"><span style="position: absolute; top: 3px; left: {{ notifyKnob }}; width: 24px; height: 24px; border-radius: 50%; background: {{ notifyKnobBg }}"></span></span>
+              <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">{{ notifyTitle }}</span><span style="font-size: 12px">{{ clashText }}</span></span>
+            </button>
+            <button onClick="{{ saveCal }}" style="min-height: 46px; border-radius: 10px; border: none; font-size: 15px; font-weight: 600; background: {{ saveBg }}; color: #fff">Spara</button>
+          </div>
+        </sc-if>
+
+        <sc-for list="{{ week }}" as="w" hint-placeholder-count="5">
+          <div style="display: flex; gap: 12px">
+            <div style="width: 40px; flex-shrink: 0; text-align: center; padding-top: 6px">
+              <div style="font-size: 12px; font-weight: 600; color: {{ w.fg }}">{{ w.day }}</div>
+              <div style="font-size: 18px; font-weight: 700; color: {{ w.fg }}">{{ w.date }}</div>
+            </div>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #E3E7EE; padding-top: 8px; min-height: 40px">
+              <sc-for list="{{ w.items }}" as="e" hint-placeholder-count="1">
+                <div style="border-radius: 10px; padding: 8px 10px; background: {{ e.bg }}; border-left: 4px solid {{ e.bar }}">
+                  <div style="font-size: 14px; font-weight: 600">{{ e.time }} {{ e.title }}</div>
+                  <sc-if value="{{ e.hasNote }}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; font-weight: 600; color: {{ e.noteFg }}">{{ e.note }}</div></sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+        <div style="font-size: 12px; color: #4A5263">Grått = skolans händelser. Blått = dina egna. Bara du ser dina egna, om du inte väljer att skicka dem till läraren.</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isIdag }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="font-size: 15px; font-weight: 600">Schema idag</div>
+        <sc-for list="{{ schedule }}" as="p" hint-placeholder-count="4">
+          <div style="display: flex; gap: 12px; align-items: stretch">
+            <div style="width: 48px; font-size: 13px; font-weight: 600; color: #4A5263; padding-top: 10px">{{ p.time }}</div>
+            <div style="flex: 1; border-radius: 12px; padding: 10px 12px; background: {{ p.bg }}; border: 1px solid {{ p.border }}">
+              <div style="font-size: 15px; font-weight: 600; color: {{ p.fg }}">{{ p.name }}</div>
+              <div style="font-size: 13px; color: #4A5263">{{ p.sub }}</div>
+            </div>
+          </div>
+        </sc-for>
+        <div style="font-size: 15px; font-weight: 600; margin-top: 6px">Uppgifter</div>
+        <div style="border: 1px solid #D5DAE3; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 14px">Labbrapport: pendeln</span><span style="font-size: 12px; font-weight: 600; color: #8A4B0F; background: #FEF3E2; border-radius: 6px; padding: 2px 8px">Fre</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 14px">Ma2c: övningar 3.1–3.4</span><span style="font-size: 12px; font-weight: 600; color: #4A5263; background: #EEF1F5; border-radius: 6px; padding: 2px 8px">Mån</span></div>
+        </div>
+        <div style="font-size: 15px; font-weight: 600; margin-top: 6px">Veckans lunch</div>
+        <div style="border: 1px solid #D5DAE3; border-radius: 12px; overflow: hidden">
+          <sc-for list="{{ lunch }}" as="l" hint-placeholder-count="5">
+            <div style="display: flex; gap: 12px; padding: 10px 12px; border-top: 1px solid #EEF1F5; background: {{ l.bg }}">
+              <div style="width: 34px; font-size: 13px; font-weight: 700; color: {{ l.dayFg }}">{{ l.day }}</div>
+              <div style="flex: 1">
+                <div style="font-size: 14px; font-weight: {{ l.weight }}">{{ l.main }}</div>
+                <div style="font-size: 12px; color: #4A5263">Vegetariskt: {{ l.veg }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isFranvaro }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="border-radius: 14px; background: #F4F6FA; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+          <div style="font-size: 13px; color: #4A5263">Din frånvaro denna termin</div>
+          <div style="font-size: 30px; font-weight: 700">7 %</div>
+          <div style="height: 8px; border-radius: 4px; background: #DDE2EA"><div style="width: 7%; height: 8px; border-radius: 4px; background: #1F4FD8"></div></div>
+          <div style="font-size: 12px; color: #4A5263">Över 15 % kan påverka CSN och betyg. Skolan hör av sig innan dess.</div>
+        </div>
+        <div style="font-size: 15px; font-weight: 600">Senaste frånvaro</div>
+        <sc-for list="{{ absences }}" as="a" hint-placeholder-count="2">
+          <div style="border: 1px solid {{ a.border }}; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; justify-content: space-between; gap: 8px">
+              <div><div style="font-size: 15px; font-weight: 600">{{ a.lesson }}</div><div style="font-size: 13px; color: #4A5263">{{ a.time }}</div></div>
+              <span style="align-self: flex-start; font-size: 12px; font-weight: 600; border-radius: 6px; padding: 3px 8px; background: {{ a.tagBg }}; color: {{ a.tagFg }}">{{ a.tag }}</span>
+            </div>
+            <sc-if value="{{ a.needsReason }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size: 13px; color: #4A5263">Varför var du borta? Det hjälper skolan att bli bättre.</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <sc-for list="{{ a.options }}" as="o" hint-placeholder-count="5">
+                  <button onClick="{{ o.pick }}" style="font-size: 13px; font-weight: 500; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid #C3CAD6; background: #fff; color: #1B2230">{{ o.label }}</button>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ a.gapNote }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size: 13px; color: #163A9E; background: #E6ECFB; border-radius: 10px; padding: 10px">Skickat till din lärare och som förbättringsförslag till skolan.</div>
+            </sc-if>
+            <sc-if value="{{ a.hasDecision }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size: 13px; font-weight: 600; border-radius: 10px; padding: 10px; background: {{ a.decBg }}; color: {{ a.decFg }}">{{ a.decText }}</div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isSag }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+          <div style="font-size: 18px; font-weight: 700">Är något jobbigt?</div>
+          <div style="font-size: 14px; color: #4A5263">"Mår dåligt" går bara till skolpsykologen. Mobbning och otrygghet går till rektor, som måste utreda det.</div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{ cats }}" as="c" hint-placeholder-count="4">
+              <button onClick="{{ c.pick }}" style="min-height: 56px; text-align: left; font-size: 14px; font-weight: 600; padding: 10px 12px; border-radius: 12px; border: 2px solid {{ c.border }}; background: {{ c.bg }}; color: #1B2230">{{ c.label }}</button>
+            </sc-for>
+          </div>
+          <label for="msg" style="font-size: 13px; font-weight: 600">Berätta mer (frivilligt)</label>
+          <textarea id="msg" value="{{ text }}" onChange="{{ setText }}" rows="3" placeholder="Vad har hänt? Var och när?" style="font-size: 14px; border: 1px solid #C3CAD6; border-radius: 12px; padding: 10px; resize: none"></textarea>
+          <button onClick="{{ toggleAnon }}" aria-pressed="{{ anonPressed }}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; border-radius: 14px; border: 2px solid {{ anonBorder }}; background: {{ anonBg }}; color: {{ anonFg }}; text-align: left">
+            <span style="width: 52px; height: 30px; border-radius: 15px; background: {{ anonTrack }}; position: relative; flex-shrink: 0"><span style="position: absolute; top: 3px; left: {{ anonKnob }}; width: 24px; height: 24px; border-radius: 50%; background: {{ anonKnobBg }}; box-shadow: 0 1px 2px rgba(0,0,0,0.25)"></span></span>
+            <span style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 16px; font-weight: 700">{{ anonTitle }}</span>
+              <span style="font-size: 13px; font-weight: 500">{{ anonSub }}</span>
+            </span>
+          </button>
+          <button onClick="{{ send }}" style="min-height: 48px; border-radius: 12px; border: none; font-size: 15px; font-weight: 600; background: {{ sendBg }}; color: #fff">Skicka</button>
+        </sc-if>
+        <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius: 14px; background: #E7F5EC; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+            <div style="font-size: 17px; font-weight: 700; color: #1E6B3A">Tack för att du sa till</div>
+            <div style="font-size: 14px; color: #1E4D30">{{ sentTo }} har fått det nu och hör av sig senast nästa skoldag.</div>
+          </div>
+          <button onClick="{{ again }}" style="min-height: 44px; border-radius: 12px; border: 1px solid #C3CAD6; background: #fff; font-size: 14px; font-weight: 600">Skicka något mer</button>
+        </sc-if>
+        <div style="font-size: 13px; color: #4A5263; border-top: 1px solid #E3E7EE; padding-top: 10px">Akut fara: ring 112. Vill du prata med någon nu: BRIS 116 111.</div>
+      </div>
+    </sc-if>
+
+    </div>
+
+    <nav style="position: sticky; bottom: 0; z-index: 10; background: #fff; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #E3E7EE">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+        <button onClick="{{ t.go }}" class="{{ t.cls }}" style="position: relative; min-height: 48px; border: 2px solid {{ t.ring }}; border-radius: 10px; font-size: 12px; font-weight: 600; padding: 0 2px; background: {{ t.bg }}; color: {{ t.fg }}">
+          {{ t.label }}
+          <sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}">
+            <span class="{{ t.dotCls }}" style="position: absolute; top: -6px; right: -2px; min-width: 20px; height: 20px; border-radius: 10px; padding: 0 5px; box-sizing: border-box; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #fff; background: {{ t.badgeBg }}; color: #fff">{{ t.badge }}</span>
+          </sc-if>
+        </button>
+      </sc-for>
+    </nav>
+  </div>
+</sc-if>
+
+<!-- PERSONALENS VY -->
+<sc-if value="{{ isPersonalMode }}" hint-placeholder-val="{{ false }}">
+<div style="width: 100%; max-width: 1200px; margin: 0 auto; padding: 12px 12px calc(16px + env(safe-area-inset-bottom)); box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; font-size: 13px; color: #3A4150; background: #fff; border: 1px solid #D5DAE3; border-radius: 12px; padding: 10px 12px">
+    <span>Demo av personalens vy. I den riktiga appen loggar personal in separat med BankID. Exempeldata – inga riktiga elever.</span>
+    <button onClick="{{ resetDemo }}" style="min-height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid #C3CAD6; background: #fff; font-size: 13px; font-weight: 600">Återställ demo</button>
+  </div>
+  <div style="background: #fff; border: 1px solid #D5DAE3; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 18px">
+
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; background: #F4F6FA; border-radius: 12px; padding: 6px">
+      <sc-for list="{{ staffTabs }}" as="t" hint-placeholder-count="2">
+        <button onClick="{{ t.go }}" style="flex: 1 1 220px; min-height: 48px; border: none; border-radius: 9px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; background: {{ t.bg }}; color: {{ t.fg }}; box-shadow: {{ t.shadow }}">
+          {{ t.label }}
+          <span style="min-width: 22px; height: 22px; border-radius: 11px; padding: 0 6px; box-sizing: border-box; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; background: {{ t.badgeBg }}; color: #fff">{{ t.count }}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <!-- ELEVHÄLSA -->
+    <sc-if value="{{ isSignal }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center">
+        <div style="font-size: 20px; font-weight: 700">{{ sigTitle }}</div>
+        <div style="font-size: 12px; color: #4A5263">{{ sigLogin }}</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px">
+        <div style="border-radius: 12px; background: #FDECEC; padding: 12px"><div style="font-size: 12px; font-weight: 600; color: #8F1D16">Akuta, ej hanterade</div><div style="font-size: 26px; font-weight: 700; color: #8F1D16">{{ akutCount }}</div></div>
+        <div style="border-radius: 12px; background: #F4F6FA; padding: 12px"><div style="font-size: 12px; font-weight: 600; color: #4A5263">Öppna ärenden</div><div style="font-size: 26px; font-weight: 700">{{ openCount }}</div></div>
+        <sc-if value="{{ isRektor }}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius: 12px; background: #F4F6FA; padding: 12px"><div style="font-size: 12px; font-weight: 600; color: #4A5263">Frånvaro, skolan</div><div style="font-size: 26px; font-weight: 700">8,4 %</div></div>
+          <div style="border-radius: 12px; background: #F4F6FA; padding: 12px"><div style="font-size: 12px; font-weight: 600; color: #4A5263">Pga. schemat</div><div style="font-size: 26px; font-weight: 700">{{ gapPct }} %</div></div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ isRektor }}" hint-placeholder-val="{{ false }}">
+        <div style="border: 2px solid #1E6B3A; border-radius: 16px; overflow: hidden">
+          <div style="background: #1E6B3A; color: #fff; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between">
+            <div style="display: flex; gap: 10px; align-items: center">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"></path></svg>
+              <div>
+                <div style="font-size: 18px; font-weight: 700">Förbättringsförslag till skolan</div>
+                <div style="font-size: 13px; opacity: 0.9">Skapas automatiskt från elevernas frånvaroorsaker och signaler</div>
+              </div>
+            </div>
+            <span style="font-size: 13px; font-weight: 700; background: #fff; color: #1E6B3A; border-radius: 999px; padding: 4px 12px">{{ suggNew }} nya · {{ suggPlanned }} planerade · {{ suggDone }} genomförda</span>
+          </div>
+          <div style="padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #F6FBF7">
+            <sc-for list="{{ sugg }}" as="g" hint-placeholder-count="3">
+              <div style="background: #fff; border: 1px solid {{ g.border }}; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; opacity: {{ g.opacity }}">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+                  <span style="font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; background: {{ g.stBg }}; color: {{ g.stFg }}">{{ g.stLabel }}</span>
+                  <span style="font-size: 12px; font-weight: 600; border-radius: 6px; padding: 3px 8px; background: #EEF1F5; color: #3A4150">Påverkan: {{ g.impact }}</span>
+                  <span style="font-size: 12px; color: #4A5263">{{ g.source }}</span>
+                </div>
+                <div style="font-size: 16px; font-weight: 700">{{ g.title }}</div>
+                <div style="font-size: 14px; color: #3A4150"><strong>Underlag:</strong> {{ g.evidence }}</div>
+                <div style="font-size: 14px"><strong>Förslag:</strong> {{ g.idea }}</div>
+                <sc-if value="{{ g.isDone }}" hint-placeholder-val="{{ false }}">
+                  <div style="font-size: 13px; color: #1E6B3A; background: #E7F5EC; border-radius: 8px; padding: 8px 10px">Eleverna har fått beskedet "Tack vare era svar" under Info. Uppföljning: appen jämför frånvaron fyra veckor före och efter åtgärden.</div>
+                </sc-if>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                  <sc-if value="{{ g.canPlan }}" hint-placeholder-val="{{ true }}">
+                    <button onClick="{{ g.plan }}" style="min-height: 42px; padding: 0 14px; border-radius: 10px; border: none; background: #1E6B3A; color: #fff; font-size: 13px; font-weight: 600">Planera åtgärd</button>
+                  </sc-if>
+                  <sc-if value="{{ g.canDone }}" hint-placeholder-val="{{ false }}">
+                    <button onClick="{{ g.done }}" style="min-height: 42px; padding: 0 14px; border-radius: 10px; border: none; background: #1E6B3A; color: #fff; font-size: 13px; font-weight: 600">Markera genomförd</button>
+                  </sc-if>
+                  <sc-if value="{{ g.canDismiss }}" hint-placeholder-val="{{ true }}">
+                    <button onClick="{{ g.dismiss }}" style="min-height: 42px; padding: 0 14px; border-radius: 10px; border: 1px solid #C3CAD6; background: #fff; font-size: 13px; font-weight: 600">Inte aktuellt</button>
+                  </sc-if>
+                  <sc-if value="{{ g.canReopen }}" hint-placeholder-val="{{ false }}">
+                    <button onClick="{{ g.reopen }}" style="min-height: 42px; padding: 0 14px; border-radius: 10px; border: 1px solid #C3CAD6; background: #fff; font-size: 13px; font-weight: 600">Öppna igen</button>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+        <div style="flex: 999 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{ flags }}" as="f" hint-placeholder-count="3">
+            <div style="border: 1px solid {{ f.border }}; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: {{ f.cardBg }}">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+                <span style="font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; background: {{ f.lvlBg }}; color: {{ f.lvlFg }}">{{ f.lvl }}</span>
+                <span style="font-size: 12px; font-weight: 600; border-radius: 6px; padding: 3px 8px; background: #EEF1F5; color: #3A4150">{{ f.kind }}</span>
+                <sc-if value="{{ f.isNew }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; background: #1F4FD8; color: #fff">NY</span></sc-if>
+                <span style="font-size: 12px; color: #4A5263">{{ f.time }}</span>
+              </div>
+
+              <sc-if value="{{ f.hasPerson }}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; border: 2px solid {{ f.personBorder }}; background: #fff; border-radius: 12px; padding: 12px">
+                  <div style="width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; background: {{ f.avatarBg }}; color: {{ f.avatarFg }}">{{ f.initials }}</div>
+                  <div style="flex: 1 1 160px; min-width: 0">
+                    <div style="font-size: 12px; font-weight: 600; color: #4A5263; text-transform: uppercase; letter-spacing: 0.05em">Gäller eleven</div>
+                    <div style="font-size: 20px; font-weight: 700; line-height: 1.2">{{ f.personName }}</div>
+                    <div style="font-size: 13px; color: #4A5263">{{ f.personMeta }}</div>
+                  </div>
+                  <span style="font-size: 12px; font-weight: 600; color: #1E6B3A; background: #E7F5EC; border-radius: 6px; padding: 4px 8px">Eleven har valt att visa sitt namn</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{ f.isAnon }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; gap: 12px; align-items: center; border: 2px dashed #C3CAD6; border-radius: 12px; padding: 12px">
+                  <div style="width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; background: #EEF1F5; color: #4A5263">?</div>
+                  <div>
+                    <div style="font-size: 18px; font-weight: 700">Anonym elev</div>
+                    <div style="font-size: 13px; color: #4A5263">{{ f.anonMeta }}</div>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ f.isGroup }}" hint-placeholder-val="{{ false }}">
+                <div style="font-size: 13px; font-weight: 600; color: #4A5263">{{ f.who }}</div>
+              </sc-if>
+
+              <div style="font-size: 16px; font-weight: 700">{{ f.title }}</div>
+              <div style="font-size: 14px; line-height: 1.45">{{ f.desc }}</div>
+              <sc-if value="{{ f.law }}" hint-placeholder-val="{{ false }}">
+                <div style="font-size: 13px; color: #8F1D16; background: #FFF6F5; border-radius: 8px; padding: 8px 10px">Kränkning: rektor ska informeras och skolan ska skyndsamt utreda (skollagen 6 kap. 10 §).</div>
+              </sc-if>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+                <span style="font-size: 13px; font-weight: 600; color: {{ f.statusFg }}">Status: {{ f.status }}</span>
+                <sc-if value="{{ f.canTake }}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{ f.take }}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: none; background: #1B2230; color: #fff; font-size: 13px; font-weight: 600">Jag tar ärendet</button>
+                </sc-if>
+                <sc-if value="{{ f.canInform }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ f.inform }}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #C3CAD6; background: #fff; font-size: 13px; font-weight: 600">Markera: rektor informerad</button>
+                </sc-if>
+                <sc-if value="{{ f.informed }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 13px; font-weight: 600; color: #1E6B3A">Rektor informerad {{ f.informedAt }}</span>
+                </sc-if>
+                <sc-if value="{{ f.canVigil }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ f.openVigil }}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 2px solid #4A2D7A; background: #fff; color: #4A2D7A; font-size: 13px; font-weight: 700">Be lärare vara uppmärksamma</button>
+                </sc-if>
+              </div>
+
+              <sc-if value="{{ f.vigilOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="border: 2px solid #4A2D7A; border-radius: 12px; padding: 12px; background: #F7F4FC; display: flex; flex-direction: column; gap: 10px">
+                  <div style="font-size: 15px; font-weight: 700; color: #4A2D7A">Notis till {{ f.firstName }}s lärare</div>
+                  <div style="font-size: 13px; font-weight: 600">Vilka ska få den?</div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                    <sc-for list="{{ f.teachers }}" as="tc" hint-placeholder-count="4">
+                      <button onClick="{{ tc.toggle }}" aria-pressed="{{ tc.pressed }}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 2px solid {{ tc.border }}; background: {{ tc.bg }}; color: {{ tc.fg }}">{{ tc.label }}</button>
+                    </sc-for>
+                  </div>
+                  <label for="{{ f.vigilInputId }}" style="font-size: 13px; font-weight: 600">Meddelande</label>
+                  <textarea id="{{ f.vigilInputId }}" value="{{ f.vigilText }}" onChange="{{ f.setVigilText }}" rows="3" style="font-size: 14px; border: 1px solid #C3CAD6; border-radius: 10px; padding: 10px; resize: vertical"></textarea>
+                  <div style="font-size: 12px; color: #3A2A55; background: #fff; border-radius: 8px; padding: 8px 10px">Lärarna ser bara meddelandet, aldrig vad eleven har berättat. Skriv inga detaljer som omfattas av sekretess.</div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                    <button onClick="{{ f.sendVigil }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; background: {{ f.vigilSendBg }}; color: #fff; font-size: 14px; font-weight: 600">Skicka till {{ f.vigilCount }} lärare</button>
+                    <button onClick="{{ f.closeVigil }}" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #C3CAD6; background: #fff; font-size: 14px; font-weight: 600">Avbryt</button>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ f.vigilSent }}" hint-placeholder-val="{{ false }}">
+                <div style="border: 1px solid #B9A6DB; border-radius: 12px; padding: 10px 12px; background: #F7F4FC; display: flex; flex-direction: column; gap: 6px">
+                  <div style="font-size: 13px; font-weight: 700; color: #4A2D7A">Lärare meddelade: {{ f.vigilTo }}</div>
+                  <sc-for list="{{ f.vigilStatus }}" as="vs" hint-placeholder-count="2">
+                    <div style="font-size: 13px; color: {{ vs.fg }}; font-weight: {{ vs.weight }}">{{ vs.text }}</div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <sc-if value="{{ isPsyk }}" hint-placeholder-val="{{ false }}">
+            <div style="border: 2px solid #4A2D7A; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: #F7F4FC">
+              <div style="font-size: 15px; font-weight: 700; color: #4A2D7A">Bara du ser det här</div>
+              <div style="font-size: 13px; line-height: 1.55; color: #3A2A55">Signaler om psykisk ohälsa går endast till skolpsykologen. Rektor och lärare ser inte vem eller vad det gäller. Läraren ser bara "Personligt skäl" vid frånvaro.</div>
+            </div>
+            <div style="border: 1px solid #E3E7EE; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+              <div style="font-size: 15px; font-weight: 700">Om det är allvarligt</div>
+              <div style="font-size: 13px; color: #4A5263; line-height: 1.55">Vid risk för att eleven skadar sig själv gäller sekretessbrytande regler och orosanmälan. Följ skolans rutin för elevhälsan.</div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isRektor }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+          <div style="border: 2px solid #1F4FD8; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+            <div style="font-size: 15px; font-weight: 700">Skicka information till elever</div>
+            <div style="font-size: 12px; color: #4A5263">Mottagare: alla elever · syns under "Info" i appen</div>
+            <label for="it" style="font-size: 13px; font-weight: 600">Rubrik</label>
+            <input id="it" value="{{ infoTitle }}" onChange="{{ setInfoTitle }}" placeholder="T.ex. Brandövning i dag kl. 10" style="font-size: 14px; border: 1px solid #C3CAD6; border-radius: 10px; padding: 10px; min-height: 44px; box-sizing: border-box">
+            <label for="ix" style="font-size: 13px; font-weight: 600">Meddelande</label>
+            <textarea id="ix" value="{{ infoText }}" onChange="{{ setInfoText }}" rows="3" placeholder="Vad behöver eleverna veta?" style="font-size: 14px; border: 1px solid #C3CAD6; border-radius: 10px; padding: 10px; resize: vertical"></textarea>
+            <div style="font-size: 13px; font-weight: 600">Hur viktigt?</div>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+              <sc-for list="{{ prioOpts }}" as="p" hint-placeholder-count="3">
+                <button onClick="{{ p.pick }}" style="min-height: 44px; border-radius: 10px; font-size: 13px; font-weight: 700; border: 2px solid {{ p.color }}; background: {{ p.bg }}; color: {{ p.fg }}">{{ p.label }}</button>
+              </sc-for>
+            </div>
+            <div style="font-size: 12px; color: #4A5263">{{ prioHelp }}</div>
+            <div style="font-size: 13px; font-weight: 600">Visas till och med</div>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+              <sc-for list="{{ untilOpts }}" as="u" hint-placeholder-count="3">
+                <button onClick="{{ u.pick }}" style="min-height: 44px; border-radius: 10px; font-size: 13px; font-weight: 600; border: 2px solid {{ u.border }}; background: {{ u.bg }}; color: {{ u.fg }}">{{ u.label }}</button>
+              </sc-for>
+            </div>
+            <div style="font-size: 12px; color: #4A5263">Meddelandet tas bort automatiskt efter datumet.</div>
+            <button onClick="{{ postInfo }}" style="min-height: 46px; border-radius: 10px; border: none; font-size: 14px; font-weight: 600; background: {{ postBg }}; color: #fff">Skicka till alla elever</button>
+            <sc-if value="{{ posted }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 600; color: #1E6B3A">Skickat. Titta på elevens telefon.</div></sc-if>
+          </div>
+          <div style="border: 1px solid #E3E7EE; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+            <div style="font-size: 15px; font-weight: 700">Orsak till frånvaro</div>
+            <div style="font-size: 12px; color: #4A5263">Senaste 30 dagarna · {{ total }} registrerade pass</div>
+            <sc-for list="{{ bars }}" as="b" hint-placeholder-count="5">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{ b.label }}</span><span style="font-weight: 600">{{ b.pct }} %</span></div>
+                <div style="height: 8px; border-radius: 4px; background: #EEF1F5"><div style="height: 8px; border-radius: 4px; width: {{ b.pct }}%; background: {{ b.color }}"></div></div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="border: 1px solid #E3E7EE; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+            <div style="font-size: 15px; font-weight: 700">Behörig personal</div>
+            <div style="font-size: 13px; color: #4A5263; line-height: 1.6">Skolpsykolog: psykisk ohälsa. Rektor: kränkning, trygghet, schema och statistik. Lärare: frånvaro på egna lektioner. Ingen annan ser signaler om mående.</div>
+          </div>
+          </div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- LÄRARE: FRÅNVARO -->
+    <sc-if value="{{ isLesson }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center">
+        <div>
+          <div style="font-size: 20px; font-weight: 700">Matematik 2c · NA22b</div>
+          <div style="font-size: 14px; color: #4A5263">Tisdag 25 nov 14:40 · lektionen efter 3 h håltimme</div>
+        </div>
+        <div style="font-size: 12px; color: #4A5263">Inloggad: Johan Ek, lärare Ma2c (demo)</div>
+      </div>
+
+      <sc-for list="{{ myNotes }}" as="nt" hint-placeholder-count="1">
+        <div class="{{ nt.cls }}" style="border: 2px solid #4A2D7A; border-radius: 14px; padding: 14px; background: {{ nt.bg }}; display: flex; flex-wrap: wrap; gap: 14px; align-items: center">
+          <div style="display: flex; gap: 12px; align-items: center; flex: 1 1 280px; min-width: 0">
+            <div style="width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #4A2D7A; color: #fff">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </div>
+            <div style="min-width: 0">
+              <div style="font-size: 12px; font-weight: 700; color: #4A2D7A; text-transform: uppercase; letter-spacing: 0.05em">Från skolpsykologen · {{ nt.time }}</div>
+              <div style="font-size: 18px; font-weight: 700">Var uppmärksam på hur {{ nt.student }} mår</div>
+              <div style="font-size: 14px; line-height: 1.45; white-space: pre-line">{{ nt.text }}</div>
+            </div>
+          </div>
+          <sc-if value="{{ nt.open }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <button onClick="{{ nt.ack }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; background: #4A2D7A; color: #fff; font-size: 14px; font-weight: 600">Kvittera</button>
+              <button onClick="{{ nt.report }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 2px solid #4A2D7A; background: #fff; color: #4A2D7A; font-size: 14px; font-weight: 600">Jag har märkt något</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ nt.done }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 14px; font-weight: 700; color: #4A2D7A">{{ nt.doneText }}</span>
+          </sc-if>
+        </div>
+      </sc-for>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #FEF3E2; border: 1px solid #F3C98B; border-radius: 12px; padding: 12px 14px">
+        <div style="font-size: 14px; color: #6B3A0B; flex: 1 1 260px"><strong>{{ gapStudents }} elever</strong> gick hem på grund av den långa håltimmen. Skolans riktlinje: sådan frånvaro kan markeras giltig medan schemat ses över.</div>
+        <button onClick="{{ approveAllGap }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; background: #8A4B0F; color: #fff; font-size: 14px; font-weight: 600">Markera alla håltimme som giltig</button>
+      </div>
+
+      <div style="border: 2px solid #1B2230; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline">
+          <div style="font-size: 16px; font-weight: 700">Lägg in prov · Ma2c, NA22b</div>
+          <div style="font-size: 12px; color: #4A5263">Appen visar hur många prov och inlämningar klassen redan har</div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{ examWeeks }}" as="w" hint-placeholder-count="3">
+            <button onClick="{{ w.pick }}" style="min-height: 64px; border-radius: 12px; border: 3px solid {{ w.ring }}; background: {{ w.bg }}; color: {{ w.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+              <span style="font-size: 15px; font-weight: 700">v. {{ w.week }}</span>
+              <span style="font-size: 12px; font-weight: 600">{{ w.countLabel }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <div style="font-size: 13px; font-weight: 600">Redan inlagt v. {{ examWeek }}:</div>
+          <sc-for list="{{ examItems }}" as="x" hint-placeholder-count="2">
+            <div style="font-size: 13px; color: #3A4150">· {{ x }}</div>
+          </sc-for>
+          <sc-if value="{{ examEmpty }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #4A5263">Inget ännu.</div></sc-if>
+        </div>
+        <sc-if value="{{ examWarn }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; gap: 10px; align-items: flex-start; background: #FDECEC; border: 1px solid #F4B5AF; border-radius: 10px; padding: 10px 12px; color: #8F1D16">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="flex-shrink: 0"><path d="M12 3 2 21h20L12 3z"></path><path d="M12 10v5"></path><path d="M12 18h.01"></path></svg>
+            <div style="font-size: 14px"><strong>Provkrock:</strong> klassen har redan {{ examCount }} prov eller inlämningar v. {{ examWeek }}. Hög belastning brukar ge mer frånvaro och stress. Förslag: v. {{ bestWeek }} har bara {{ bestCount }}.</div>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button onClick="{{ addExam }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; background: {{ addExamBg }}; color: #fff; font-size: 14px; font-weight: 600">{{ addExamLabel }}</button>
+          <sc-if value="{{ examWarn }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ pickBest }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 2px solid #1E6B3A; background: #fff; color: #1E6B3A; font-size: 14px; font-weight: 600">Välj v. {{ bestWeek }} i stället</button>
+          </sc-if>
+        </div>
+        <sc-if value="{{ examDone }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 600; color: #1E6B3A">{{ examDoneText }}</div></sc-if>
+      </div>
+
+      <div style="font-size: 16px; font-weight: 700">Planerad frånvaro från elever</div>
+      <sc-if value="{{ noPlanned }}" hint-placeholder-val="{{ false }}">
+        <div style="font-size: 13px; color: #4A5263; border: 1px dashed #C3CAD6; border-radius: 12px; padding: 12px">Inget just nu. Testa: lägg in "Tandläkare" på torsdag kl. 10 i elevens kalender och välj att skicka till läraren.</div>
+      </sc-if>
+      <sc-for list="{{ planned }}" as="pl" hint-placeholder-count="1">
+        <div style="border: 2px solid {{ pl.border }}; border-radius: 14px; padding: 14px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: {{ pl.bg }}">
+          <div style="display: flex; gap: 12px; align-items: center; flex: 1 1 260px; min-width: 0">
+            <div style="width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; background: #E6ECFB; color: #1F4FD8">AS</div>
+            <div style="min-width: 0">
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><span style="font-size: 18px; font-weight: 700">Alva Svensson</span><sc-if value="{{ pl.isNew }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; background: #1F4FD8; color: #fff">NY</span></sc-if></div>
+              <div style="font-size: 15px; font-weight: 600">{{ pl.title }} · {{ pl.when }}</div>
+              <div style="font-size: 13px; color: #4A5263">Berör: {{ pl.lesson }}</div>
+            </div>
+          </div>
+          <sc-if value="{{ pl.isNew }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <button onClick="{{ pl.approve }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; background: #1E6B3A; color: #fff; font-size: 14px; font-weight: 600">Godkänn som giltig</button>
+              <button onClick="{{ pl.ack }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C3CAD6; background: #fff; font-size: 14px; font-weight: 600">Kvittera sett</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ pl.done }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 700; color: #1E6B3A">{{ pl.doneText }}</span></sc-if>
+        </div>
+      </sc-for>
+
+      <div style="font-size: 14px; font-weight: 600; color: #4A5263; margin-top: 6px">Frånvarande elever, Ma2c tis 25 nov · {{ leftCount }} kvar att hantera</div>
+
+      <sc-for list="{{ lessonRows }}" as="r" hint-placeholder-count="4">
+        <div style="border: 1px solid {{ r.border }}; border-radius: 14px; padding: 14px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: {{ r.bg }}">
+          <div style="display: flex; gap: 12px; align-items: center; flex: 1 1 260px; min-width: 0">
+            <div style="width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; background: #E6ECFB; color: #1F4FD8">{{ r.initials }}</div>
+            <div style="min-width: 0">
+              <div style="font-size: 18px; font-weight: 700">{{ r.name }}</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px">
+                <span style="font-size: 13px; font-weight: 700; border-radius: 6px; padding: 3px 9px; background: {{ r.reasonBg }}; color: {{ r.reasonFg }}">{{ r.reason }}</span>
+                <span style="font-size: 13px; color: #4A5263">{{ r.note }}</span>
+              </div>
+            </div>
+          </div>
+          <sc-if value="{{ r.open }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <button onClick="{{ r.valid }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; background: #1E6B3A; color: #fff; font-size: 14px; font-weight: 600">Giltig</button>
+              <button onClick="{{ r.invalid }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C3CAD6; background: #fff; color: #1B2230; font-size: 14px; font-weight: 600">Ogiltig</button>
+              <button onClick="{{ r.support }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C3CAD6; background: #fff; color: #1B2230; font-size: 14px; font-weight: 600">Erbjud stödpass</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+              <span style="font-size: 14px; font-weight: 700; color: {{ r.doneFg }}">{{ r.doneText }}</span>
+              <button onClick="{{ r.undo }}" style="min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #C3CAD6; background: #fff; font-size: 13px; font-weight: 600">Ångra</button>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+
+      <div style="font-size: 13px; color: #4A5263; border-top: 1px solid #E3E7EE; padding-top: 12px">Eleven får en notis när du har markerat frånvaron. Orsaker som rör mående visas bara som "Personligt skäl" för dig. Detaljerna ser bara elevhälsan.</div>
+    </div>
+    </sc-if>
+
+  </div>
+</div>
+</sc-if>
+
+</div>
+</div>
+</template>
+<script>
+
+const ROOT = document.getElementById('app');
+const TPL = document.getElementById('tpl');
+class DCLogic {
+  constructor(props) { this.props = props || {}; }
+  setState(p) { Object.assign(this.state, typeof p === 'function' ? p(this.state) : p); schedule(); }
+  forceUpdate() { schedule(); }
+}
+let comp, vals, pending = false;
+function schedule() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; render(); }); } }
+function look(path, scope) {
+  path = path.trim();
+  if (path === 'true') return true;
+  if (path === 'false') return false;
+  if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+  let cur = scope;
+  for (const k of path.split('.')) { if (cur == null) return undefined; cur = cur[k]; }
+  return cur;
+}
+const HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
+const whole = (v) => { const m = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/.exec(v); return m ? m[1] : null; };
+const interp = (v, scope) => v.replace(HOLE, (_, p) => { const x = look(p, scope); return x == null ? '' : String(x); });
+function renderNodes(nodes, scope, parent) { nodes.forEach((n) => renderNode(n, scope, parent)); }
+function renderNode(n, scope, parent) {
+  if (n.nodeType === 3) { parent.appendChild(document.createTextNode(interp(n.nodeValue, scope))); return; }
+  if (n.nodeType !== 1) return;
+  const tag = n.localName;
+  if (tag === 'sc-if') { if (look(whole(n.getAttribute('value')), scope)) renderNodes([...n.childNodes], scope, parent); return; }
+  if (tag === 'sc-for') {
+    const list = look(whole(n.getAttribute('list')), scope) || [];
+    const as = n.getAttribute('as') || 'item';
+    list.forEach((item, i) => { const sc = Object.create(scope); sc[as] = item; sc.$index = i; renderNodes([...n.childNodes], sc, parent); });
+    return;
+  }
+  const el = n.cloneNode(false);
+  for (const a of [...n.attributes]) {
+    if (a.name.startsWith('hint-')) { el.removeAttribute(a.name); continue; }
+    if (!a.value.includes('{{')) continue;
+    const w = whole(a.value);
+    if (a.name.startsWith('on') && w) {
+      el.removeAttribute(a.name);
+      const fn = look(w, scope);
+      const ev = a.name.slice(2).toLowerCase();
+      if (typeof fn === 'function') el.addEventListener(ev === 'change' ? 'input' : ev, fn);
+      continue;
+    }
+    const v = interp(a.value, scope);
+    if (a.name === 'value') { el.removeAttribute('value'); el.value = v; if (tag === 'textarea') el.textContent = v; continue; }
+    el.setAttribute(a.name, v);
+  }
+  if (tag !== 'textarea') renderNodes([...n.childNodes], scope, el);
+  parent.appendChild(el);
+}
+let render = function () {
+  const act = document.activeElement;
+  const focusId = act && act.id && ROOT.contains(act) ? act.id : null;
+  let s0 = null, s1 = null;
+  if (focusId && 'selectionStart' in act) { try { s0 = act.selectionStart; s1 = act.selectionEnd; } catch (e) {} }
+  vals = comp.renderVals();
+  const frag = document.createDocumentFragment();
+  renderNodes([...TPL.content.childNodes], vals, frag);
+  ROOT.replaceChildren(frag);
+  if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); if (s0 != null) try { el.setSelectionRange(s0, s1); } catch (e) {} } }
+};
+
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      mode: 'elev', tab: 'idag', staffTab: 'psyk', cat: null, text: '', anon: false, sent: false, n: 1,
+      examWeek: 50, examAdded: null,
+      reasons: {}, decisions: {}, vigil: {}, notes: [], suggSt: { s1: 'ny', s2: 'ny', s3: 'planerad' },
+      infoTitle: '', infoText: '', infoPrio: 'vanlig', infoUntil: 9, posted: false, collapsed: {},
+      cal: [{ id: 'c1', day: 'Ons', time: '17:00', title: 'Fotbollsträning', notify: false }],
+      showForm: false, calTitle: '', calDay: 'Tor', calTime: '10:00', calNotify: true,
+      info: [
+        { id: 'i0', prio: 'vanlig', unread: false, date: '24 nov', from: 'Skolan', title: 'Skolfotografering 1 december', text: 'Fotografering i aulan.', untilDay: 1, until: '1 dec' },
+        { id: 'i1', prio: 'viktig', unread: true, untilDay: 12, until: '12 dec', date: 'I dag 08:05', from: 'Rektor', title: 'Orolig för läget i världen? Du är inte ensam', text: 'Många känner oro just nu när det pratas om krig och kriser. Det är helt normalt.\nKuratorn har extra öppet tis och tor kl. 12–13 i rum C14. Du kan också skriva under "Säg till".' },
+        { id: 'i2', prio: 'vanlig', unread: true, untilDay: 19, until: '19 dec', date: 'Mån 1 dec', from: 'Skolan', title: 'Julavslutning 19 december', text: 'Samling i aulan kl. 10.00. Skolan slutar kl. 12.00.' },
+        { id: 'i3', prio: 'vanlig', unread: false, untilDay: 12, until: '12 dec', date: '27 nov', from: 'Skolan', title: 'Studiedag fredag 12 december', text: 'Ingen undervisning. Matsalen är stängd.' }
+      ],
+      counts: { 'Sjuk': 52, 'Lång håltimme': 28, 'Mår dåligt': 18, 'Läkare/tandläkare': 11, 'Ej angiven': 18 },
+      gapCount: 9,
+      flags: [
+        { id: 'f2', level: 'akut', kind: 'Psykisk ohälsa', time: '28 nov', title: 'Mår dåligt – frånvaron ökar', desc: 'Ella har berättat att hon blir utfryst och retad i klassen och att hon mår dåligt. Hon har angett "Mår dåligt" vid fyra frånvarotillfällen, och frånvaron har gått från 6 % till 18 % på fyra veckor.', law: true, status: 'Ej hanterad', person: { name: 'Ella Karlsson', initials: 'EK', meta: 'NA22b · Mentor: Karin Lind' } },
+        { id: 'f1', level: 'bevaka', kind: 'Schema', time: 'I går', title: 'Mönster: frånvaro efter håltimme', who: 'Klass NA22b · Ma2c tisdagar', desc: '9 elever har varit borta från Ma2c efter 3 h håltimme. Passet har 3 gånger högre frånvaro än skolans snitt.', status: 'Öppen' },
+        { id: 'f3', level: 'bevaka', kind: 'Trygghet', time: '25 nov', title: 'Otrygg plats: omklädningsrum', anon: true, anonMeta: '3 anonyma signaler · åk 1', desc: 'Flera elever känner sig otrygga i omklädningsrummet vid idrottshallen efter skoltid.', status: 'Öppen' }
+      ]
+    };
+  }
+  nowTime() { const d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  alva() { return { name: 'Alva Svensson', initials: 'AS', meta: 'NA22b · Mentor: Karin Lind' }; }
+  pickReason(id, r) {
+    const s = this.state;
+    const counts = Object.assign({}, s.counts);
+    counts[r] = (counts[r] || 0) + 1;
+    counts['Ej angiven'] = Math.max(0, counts['Ej angiven'] - 1);
+    const reasons = Object.assign({}, s.reasons); reasons[id] = r;
+    let gapCount = s.gapCount;
+    let flags = s.flags;
+    if (r === 'Lång håltimme') {
+      gapCount += 1;
+      flags = flags.map((f) => f.id === 'f1' ? Object.assign({}, f, { desc: gapCount + ' elever har varit borta från Ma2c efter 3 h håltimme. Passet har 3 gånger högre frånvaro än skolans snitt.', time: 'Uppdaterad nu', isNew: true }) : f);
+    }
+    if (r === 'Mår dåligt') {
+      flags = [{ id: 'm' + s.n, level: 'akut', kind: 'Psykisk ohälsa', time: 'Just nu ' + this.nowTime(), isNew: true, title: 'Frånvaro med orsak "Mår dåligt"', desc: 'Alva har själv angett att hon mådde dåligt när hon var borta från Ma2c tis 25 nov.', status: 'Ej hanterad', person: this.alva() }].concat(flags);
+    }
+    this.setState({ counts, reasons, gapCount, flags, n: s.n + 1 });
+  }
+  send() {
+    const s = this.state;
+    if (!s.cat) return;
+    const acute = s.cat === 'Mobbning / kränkning' || s.cat === 'Mår dåligt';
+    const kinds = { 'Mobbning / kränkning': 'Kränkning', 'Mår dåligt': 'Psykisk ohälsa', 'Otrygg plats': 'Trygghet', 'Annat': 'Övrigt' };
+    const t = s.text.trim();
+    const f = {
+      id: 'n' + s.n, level: acute ? 'akut' : 'bevaka', kind: kinds[s.cat], time: 'Just nu ' + this.nowTime(), isNew: true,
+      title: 'Ny signal: ' + s.cat,
+      desc: t ? '"' + t + '"' : 'Eleven skrev ingen text.',
+      law: s.cat === 'Mobbning / kränkning', status: 'Ej hanterad'
+    };
+    if (s.anon) { f.anon = true; f.anonMeta = 'NA22b · eleven valde att inte visa sitt namn'; } else { f.person = this.alva(); }
+    this.setState({ flags: [f].concat(s.flags), sent: true, n: s.n + 1 });
+  }
+  setVigil(id, patch) { const v = Object.assign({}, this.state.vigil); v[id] = Object.assign({ open: false, sel: { johan: true, karin: true }, text: '' }, v[id] || {}, patch); this.setState({ vigil: v }); }
+  noteStatus(noteId, who, st) {
+    const notes = this.state.notes.map((n) => { if (n.id !== noteId) return n; const status = Object.assign({}, n.status); status[who] = st; return Object.assign({}, n, { status }); });
+    const note = notes.find((n) => n.id === noteId);
+    const flags = st === 'report' ? this.state.flags.map((f) => f.id === note.flagId ? Object.assign({}, f, { isNew: true, time: 'Uppdaterad ' + this.nowTime() }) : f) : this.state.flags;
+    this.setState({ notes, flags });
+  }
+  update(id, patch) { this.setState({ flags: this.state.flags.map((f) => f.id === id ? Object.assign({}, f, patch) : f) }); }
+  decide(id, d) { const decisions = Object.assign({}, this.state.decisions); if (d) decisions[id] = d; else delete decisions[id]; this.setState({ decisions }); }
+  lessonStudents() {
+    const r = this.state.reasons.a1;
+    return [
+      { id: 'milo', name: 'Milo Berg', initials: 'MB', reason: 'Lång håltimme', note: 'Gick hem kl. 11:00 efter Fysik 1' },
+      { id: 'alva', name: 'Alva Svensson', initials: 'AS', reason: r === 'Mår dåligt' ? 'Personligt skäl' : (r || 'Orsak saknas'), note: r ? 'Angav orsak i appen' : 'Påminnelse skickad till eleven' },
+      { id: 'ella', name: 'Ella Karlsson', initials: 'EK', reason: 'Personligt skäl', note: 'Elevhälsan är informerad' },
+      { id: 'noah', name: 'Noah Lund', initials: 'NL', reason: 'Lång håltimme', note: 'Gick hem kl. 12:10' },
+      { id: 'leo', name: 'Leo Nyström', initials: 'LN', reason: 'Sjuk', note: 'Sjukanmäld av vårdnadshavare' }
+    ];
+  }
+  renderVals() {
+    const s = this.state;
+    const P = {
+      akut: { label: 'Akut', color: '#B42318', soft: '#FFF1F0' },
+      viktig: { label: 'Viktigt', color: '#C2410C', soft: '#FFF5EB' },
+      vanlig: { label: 'Information', color: '#1F4FD8', soft: '#fff' },
+      tack: { label: 'Tack vare era svar', color: '#1E6B3A', soft: '#F1F9F3' }
+    };
+    const rank = { akut: 3, viktig: 2, vanlig: 1, tack: 1 };
+    const TODAY = 2;
+    const live = s.info.filter((m) => m.untilDay >= TODAY);
+    const expiredCount = s.info.length - live.length;
+    const unread = live.filter((m) => m.unread);
+    const top = unread.reduce((b, m) => (!b || rank[m.prio] > rank[b.prio]) ? m : b, null);
+    const openInfo = () => this.setState({ tab: 'info', info: s.info.map((m) => Object.assign({}, m, { unread: false, seen: m.unread })) });
+    const tabs = [['idag', 'Idag'], ['kal', 'Kalender'], ['info', 'Info'], ['franvaro', 'Frånvaro'], ['sag', 'Säg till']].map(([id, label]) => {
+      const on = s.tab === id;
+      const infoAlert = id === 'info' && top && !on;
+      return {
+        label, bg: on ? '#1F4FD8' : (infoAlert ? P[top.prio].soft : 'transparent'), fg: on ? '#fff' : (infoAlert ? P[top.prio].color : '#3A4150'),
+        ring: infoAlert ? P[top.prio].color : 'transparent',
+        cls: infoAlert && top.prio === 'akut' ? 'glow' : '',
+        hasBadge: !!infoAlert, badge: unread.length, badgeBg: top ? P[top.prio].color : '#1F4FD8',
+        dotCls: infoAlert && top.prio !== 'vanlig' ? 'blink' : '',
+        go: id === 'info' ? openInfo : () => this.setState({ tab: id })
+      };
+    });
+    const allCollapsed = live.length > 0 && live.every((m) => s.collapsed[m.id]);
+    const toggleAllInfo = () => { const c = {}; if (!allCollapsed) live.forEach((m) => { c[m.id] = true; }); this.setState({ collapsed: c }); };
+    const infoList = live.map((m) => ({
+      title: m.title, text: m.text, date: m.date, from: m.from, isNew: !!m.seen, until: m.until,
+      open: !s.collapsed[m.id], expanded: s.collapsed[m.id] ? 'false' : 'true', rot: s.collapsed[m.id] ? 'rotate(-90deg)' : 'none',
+      toggle: () => { const c = Object.assign({}, s.collapsed); c[m.id] = !c[m.id]; this.setState({ collapsed: c }); },
+      prioLabel: P[m.prio].label, chipBg: P[m.prio].color,
+      border: m.prio === 'vanlig' ? '#E3E7EE' : P[m.prio].color, bg: P[m.prio].soft
+    }));
+    const prioOpts = ['vanlig', 'viktig', 'akut'].map((k) => ({
+      label: P[k].label, color: P[k].color, bg: s.infoPrio === k ? P[k].color : '#fff', fg: s.infoPrio === k ? '#fff' : P[k].color,
+      pick: () => this.setState({ infoPrio: k, posted: false })
+    }));
+    const prioHelp = { vanlig: 'Visas med en blå siffra på Info-fliken.', viktig: 'Info-fliken lyser orange med blinkande siffra och en banner överst.', akut: 'Röd banner som pulserar och röd blinkande Info-flik tills eleven har läst.' }[s.infoPrio];
+    const postInfo = () => {
+      if (!s.infoTitle.trim()) return;
+      const ul = { 2: '2 dec', 9: '9 dec', 33: '2 jan' };
+      const m = { id: 'i' + s.n, prio: s.infoPrio, unread: true, date: 'Just nu ' + this.nowTime(), from: 'Rektor', title: s.infoTitle.trim(), text: s.infoText.trim(), untilDay: s.infoUntil, until: ul[s.infoUntil] };
+      this.setState({ info: [m].concat(s.info.map((x) => Object.assign({}, x, { seen: false }))), infoTitle: '', infoText: '', posted: true, n: s.n + 1 });
+    };
+    const showBanner = !!top && rank[top.prio] >= 2 && s.tab !== 'info';
+
+    // Provkrockar
+    const baseLoad = { 49: ['Prov Fysik 1 (ons)', 'Labbrapport Fysik 1 (fre)'], 50: ['Prov Svenska 2 (mån)', 'Inlämning Engelska 6 (tis)', 'Prov Kemi 1 (tor)'], 51: ['Muntlig redovisning Svenska 2 (ons)'] };
+    const load = {};
+    Object.keys(baseLoad).forEach((k) => { load[k] = baseLoad[k].slice(); });
+    if (s.examAdded) load[s.examAdded].push('Prov Ma2c – ditt');
+    const weeksL = [49, 50, 51];
+    const best = weeksL.filter((w) => w !== s.examWeek).reduce((b, w) => load[w].length < load[b].length ? w : b, weeksL.find((w) => w !== s.examWeek));
+    const sel = load[s.examWeek];
+    const examWarn = !s.examAdded && sel.length >= 3;
+    const examWeeks = weeksL.map((w) => {
+      const n = load[w].length; const on = s.examWeek === w;
+      const c = n >= 3 ? ['#FDECEC', '#8F1D16'] : n === 2 ? ['#FEF3E2', '#8A4B0F'] : ['#E7F5EC', '#1E6B3A'];
+      return { week: w, countLabel: n + (n === 1 ? ' prov/inlämning' : ' prov/inlämningar'), bg: c[0], fg: c[1], ring: on ? '#1B2230' : 'transparent',
+        pick: () => this.setState({ examWeek: w }) };
+    });
+    const untilOpts = [[2, 'Bara i dag'], [9, '1 vecka'], [33, '1 månad']].map(([d, label]) => ({
+      label, border: s.infoUntil === d ? '#1B2230' : '#C3CAD6', bg: s.infoUntil === d ? '#1B2230' : '#fff', fg: s.infoUntil === d ? '#fff' : '#1B2230',
+      pick: () => this.setState({ infoUntil: d })
+    }));
+
+    // Kalender
+    const days = [['Mån', 1], ['Tis', 2], ['Ons', 3], ['Tor', 4], ['Fre', 5]];
+    const lessonByDay = { 'Mån': ['09:00', 'Svenska 2', 'Eva Ström'], 'Tis': ['14:40', 'Matematik 2c', 'Johan Ek'], 'Ons': ['10:00', 'Engelska 6', 'Lina Ali'], 'Tor': ['10:00', 'Matematik 2c', 'Johan Ek'], 'Fre': ['08:15', 'Fysik 1', 'Omar Haddad'] };
+    const schoolEv = { 'Tis': [['11:00', 'Håltimme 3 h']], 'Ons': [['13:00', 'Prov Fysik 1']], 'Fre': [['', 'Labbrapport ska vara inlämnad']] };
+    const stTxt = { sent: ['Skickat till ', '#163A9E'], ack: ['Läraren har sett det', '#1E6B3A'], approved: ['Godkänd som giltig frånvaro', '#1E6B3A'] };
+    const week = days.map(([day, date]) => {
+      const items = (schoolEv[day] || []).map(([time, title]) => ({ time, title, bg: '#F4F6FA', bar: '#9AA6BD', hasNote: false, note: '', noteFg: '' }))
+        .concat(s.cal.filter((e) => e.day === day).map((e) => {
+          const L = lessonByDay[day];
+          const st = e.notify ? stTxt[e.status || 'sent'] : null;
+          return { time: e.time, title: e.title, bg: '#E6ECFB', bar: '#1F4FD8', hasNote: true,
+            note: st ? (e.status === 'sent' || !e.status ? st[0] + L[2] + ' (' + L[1] + ')' : st[0]) : 'Bara för dig', noteFg: st ? st[1] : '#4A5263' };
+        }));
+      return { day, date, items, fg: date === TODAY ? '#1F4FD8' : '#1B2230' };
+    });
+    const clashL = lessonByDay[s.calDay];
+    const dayOpts = days.map(([day]) => ({
+      label: day, border: s.calDay === day ? '#1F4FD8' : '#C3CAD6', bg: s.calDay === day ? '#1F4FD8' : '#fff', fg: s.calDay === day ? '#fff' : '#1B2230',
+      pick: () => this.setState({ calDay: day })
+    }));
+    const quick = ['Tandläkare', 'Läkare', 'Träning', 'Körlektion'].map((q) => ({ label: q, pick: () => this.setState({ calTitle: q }) }));
+    const saveCal = () => {
+      if (!s.calTitle.trim()) return;
+      const e = { id: 'c' + s.n, day: s.calDay, time: s.calTime || '', title: s.calTitle.trim(), notify: s.calNotify, status: s.calNotify ? 'sent' : null };
+      this.setState({ cal: s.cal.concat([e]), showForm: false, calTitle: '', n: s.n + 1 });
+    };
+    const setCal = (id, status) => this.setState({ cal: s.cal.map((e) => e.id === id ? Object.assign({}, e, { status }) : e) });
+    const planned = s.cal.filter((e) => e.notify).map((e) => {
+      const L = lessonByDay[e.day]; const date = days.find((d) => d[0] === e.day)[1];
+      const isNew = e.status === 'sent';
+      return { title: e.title, when: e.day + ' ' + date + ' dec' + (e.time ? ' kl. ' + e.time : ''), lesson: L[1] + ' ' + L[0] + ' · ' + L[2],
+        isNew, done: !isNew, doneText: e.status === 'approved' ? 'Godkänd som giltig – eleven har fått notis' : 'Kvitterad – eleven ser att du har sett det',
+        border: isNew ? '#1F4FD8' : '#E3E7EE', bg: isNew ? '#F7F9FF' : '#F8F9FB',
+        approve: () => setCal(e.id, 'approved'), ack: () => setCal(e.id, 'ack') };
+    });
+    const plannedNew = planned.filter((p) => p.isNew).length;
+
+    // Förbättringsförslag
+    const ST = { ny: ['Nytt', '#B42318', '#fff', '#F4B5AF'], planerad: ['Planerad', '#FEF3E2', '#8A4B0F', '#F3C98B'], klar: ['Genomförd', '#E7F5EC', '#1E6B3A', '#B9DEC6'], nej: ['Inte aktuellt', '#EEF1F5', '#4A5263', '#E3E7EE'] };
+    const setSugg = (id, st) => { const x = Object.assign({}, s.suggSt); x[id] = st; this.setState({ suggSt: x }); };
+    const suggSrc = [
+      { id: 's1', impact: 'Hög', source: 'Från elevernas frånvaroorsaker', title: 'Schemat: 3 h håltimme före Ma2c (NA22b, tisdagar)', evidence: s.gapCount + ' elever har angett "Lång håltimme" som orsak. Passet har 3 gånger högre frånvaro än skolans snitt.', idea: 'Flytta Ma2c till förmiddagen, eller lägg ett lärarlett studiepass i luckan.', thanksTitle: 'Ingen 3-timmars håltimme på tisdagar längre', thanksText: 'Från v. 2 flyttas Matematik 2c för NA22b till tisdag förmiddag.' },
+      { id: 's2', impact: 'Hög', source: 'Från "Säg till"', title: 'Trygghet: omklädningsrummet vid idrottshallen', evidence: '3 anonyma signaler från åk 1 senaste veckan.', idea: 'Vuxen närvaro efter skoltid. Se över belysning och lås.', thanksTitle: 'Tryggare omklädningsrum', thanksText: 'Nu finns en vuxen vid omklädningsrummen efter skoltid, och belysningen är bytt.' },
+      { id: 's3', impact: 'Medel', source: 'Från schema och frånvaro', title: 'Långa luckor i flera klasser', evidence: '4 klasser har håltimmar över 2 h minst en dag i veckan. Frånvaron är högre på passen efter.', idea: 'Håll studieytan öppen med lärare på plats kl. 11–14.', thanksTitle: 'Studieytan har lärare på plats', thanksText: 'Varje dag kl. 11–14 finns en lärare i studieytan på plan 2 som kan hjälpa till.' }
+    ];
+    const sugg = suggSrc.map((g) => {
+      const st = s.suggSt[g.id]; const T = ST[st];
+      return Object.assign({}, g, {
+        stLabel: T[0], stBg: T[1], stFg: T[2], border: T[3], opacity: st === 'nej' ? '0.6' : '1', isDone: st === 'klar',
+        canPlan: st === 'ny', canDone: st === 'planerad', canDismiss: st === 'ny' || st === 'planerad', canReopen: st === 'klar' || st === 'nej',
+        plan: () => setSugg(g.id, 'planerad'),
+        done: () => {
+          const x = Object.assign({}, s.suggSt); x[g.id] = 'klar';
+          const m = { id: 'i' + s.n, prio: 'tack', unread: true, date: 'Just nu ' + this.nowTime(), from: 'Rektor', title: g.thanksTitle, text: g.thanksText + '\nDet här kom från era svar i appen. Tack för att ni säger till!', untilDay: 33, until: '2 jan' };
+          this.setState({ suggSt: x, info: [m].concat(s.info.map((y) => Object.assign({}, y, { seen: false }))), n: s.n + 1 });
+        }, dismiss: () => setSugg(g.id, 'nej'), reopen: () => setSugg(g.id, 'ny')
+      });
+    });
+    const cnt = (k) => Object.values(s.suggSt).filter((v) => v === k).length;
+    const schedule = [
+      { time: '08:15', name: 'Svenska 2', sub: 'Sal B204', bg: '#F4F6FA', border: '#F4F6FA', fg: '#1B2230' },
+      { time: '09:40', name: 'Fysik 1', sub: 'Labbsal L1', bg: '#F4F6FA', border: '#F4F6FA', fg: '#1B2230' },
+      { time: '11:00', name: 'Lunch + håltimme 3 h', sub: 'Lång lucka – tips: studieytan på plan 2 är öppen', bg: '#FEF3E2', border: '#F3C98B', fg: '#8A4B0F' },
+      { time: '14:40', name: 'Matematik 2c', sub: 'Sal A112', bg: '#F4F6FA', border: '#F4F6FA', fg: '#1B2230' }
+    ];
+    const opts = ['Sjuk', 'Lång håltimme', 'Mår dåligt', 'Läkare/tandläkare', 'Annat'];
+    const decTexts = { giltig: ['Läraren har markerat frånvaron som giltig', '#E7F5EC', '#1E6B3A'], ogiltig: ['Läraren har markerat frånvaron som ogiltig', '#FDECEC', '#8F1D16'], stod: ['Din lärare erbjuder ett stödpass – tor 15:00, sal A112', '#E6ECFB', '#163A9E'] };
+    const absences = [
+      { id: 'a1', lesson: 'Matematik 2c', time: 'Tis 25 nov 14:40 · efter 3 h håltimme', dec: s.decisions.alva },
+      { id: 'a2', lesson: 'Engelska 6', time: 'Fre 21 nov 08:15', fixed: 'Sjuk' }
+    ].map((a) => {
+      const r = a.fixed || s.reasons[a.id];
+      const D = a.dec ? decTexts[a.dec] : null;
+      return {
+        lesson: a.lesson, time: a.time,
+        tag: r ? r : 'Orsak saknas', tagBg: r ? '#EEF1F5' : '#FEF3E2', tagFg: r ? '#3A4150' : '#8A4B0F',
+        border: r ? '#E3E7EE' : '#F3C98B',
+        needsReason: !r, gapNote: r === 'Lång håltimme' && !D,
+        hasDecision: !!D, decText: D ? D[0] : '', decBg: D ? D[1] : '', decFg: D ? D[2] : '',
+        options: opts.map((o) => ({ label: o, pick: () => this.pickReason(a.id, o) }))
+      };
+    });
+    const cats = ['Mobbning / kränkning', 'Mår dåligt', 'Otrygg plats', 'Annat'].map((c) => ({
+      label: c, border: s.cat === c ? '#1F4FD8' : '#E3E7EE', bg: s.cat === c ? '#E6ECFB' : '#fff',
+      pick: () => this.setState({ cat: c })
+    }));
+    const lvl = { akut: ['Akut', '#B42318', '#fff', '#F4B5AF', '#FFFBFA'], bevaka: ['Bevaka', '#FEF3E2', '#8A4B0F', '#E3E7EE', '#fff'] };
+    const roleOf = (f) => f.kind === 'Psykisk ohälsa' ? 'psyk' : 'rektor';
+    const role = s.staffTab === 'lesson' ? 'rektor' : s.staffTab;
+    const mine = s.flags.filter((f) => roleOf(f) === role);
+    const akutFor = (r) => s.flags.filter((f) => roleOf(f) === r && f.level === 'akut' && f.status === 'Ej hanterad').length;
+    const today = 1;
+    const lunch = [
+      ['Mån', 'Köttbullar med potatismos och lingon', 'Vegobullar med potatismos'],
+      ['Tis', 'Kycklinggryta med ris', 'Kikärtsgryta med ris'],
+      ['Ons', 'Fiskgratäng med dillpotatis', 'Grönsaksgratäng'],
+      ['Tor', 'Ärtsoppa och pannkakor', 'Ärtsoppa och pannkakor'],
+      ['Fre', 'Tacos', 'Tacos med bönfärs']
+    ].map(([day, main, veg], i) => ({
+      day, main, veg, bg: i === today ? '#E6ECFB' : '#fff', dayFg: i === today ? '#1F4FD8' : '#4A5263', weight: i === today ? '700' : '500'
+    }));
+    const TEACH = [['johan', 'Johan Ek (Ma2c)'], ['karin', 'Karin Lind (mentor)'], ['eva', 'Eva Ström (Sv2)'], ['lina', 'Lina Ali (En6)']];
+    const tName = (id) => TEACH.find((t) => t[0] === id)[1].split(' (')[0];
+    const vigilFor = (f) => {
+      const p = f.person;
+      if (!p || f.kind !== 'Psykisk ohälsa') return { canVigil: false, vigilOpen: false, vigilSent: false };
+      const first = p.name.split(' ')[0];
+      const V = Object.assign({ open: false, sel: { johan: true, karin: true }, text: 'Var extra uppmärksam på hur ' + first + ' mår den närmaste tiden, både på lektioner och raster. Hör av dig till mig direkt om du märker något.\n/Sara Holm, skolpsykolog' }, s.vigil[f.id] || {});
+      const note = s.notes.find((n) => n.flagId === f.id);
+      const selIds = TEACH.map((t) => t[0]).filter((id) => V.sel[id]);
+      const stMap = { ack: ['har kvitterat', '#1E6B3A', '600'], report: ['har märkt något – kontakta läraren', '#B42318', '700'] };
+      return {
+        firstName: first, vigilInputId: 'vg-' + f.id,
+        canVigil: !V.open && !note, vigilOpen: !!V.open, vigilSent: !!note,
+        openVigil: () => this.setVigil(f.id, { open: true, text: V.text }),
+        closeVigil: () => this.setVigil(f.id, { open: false }),
+        vigilText: V.text, setVigilText: (e) => this.setVigil(f.id, { text: e.target.value }),
+        teachers: TEACH.map(([id, label]) => ({ label, pressed: V.sel[id] ? 'true' : 'false',
+          border: V.sel[id] ? '#4A2D7A' : '#C3CAD6', bg: V.sel[id] ? '#4A2D7A' : '#fff', fg: V.sel[id] ? '#fff' : '#1B2230',
+          toggle: () => { const sel = Object.assign({}, V.sel); sel[id] = !sel[id]; this.setVigil(f.id, { sel, text: V.text }); } })),
+        vigilCount: selIds.length, vigilSendBg: selIds.length ? '#4A2D7A' : '#9AA6BD',
+        sendVigil: () => { if (!selIds.length) return; const n = { id: 'v' + s.n, flagId: f.id, student: p.name, to: selIds, text: V.text, time: this.nowTime(), status: {} };
+          const v = Object.assign({}, s.vigil); v[f.id] = Object.assign({}, V, { open: false }); this.setState({ notes: s.notes.concat([n]), vigil: v, n: s.n + 1 }); },
+        vigilTo: note ? note.to.map(tName).join(', ') : '',
+        vigilStatus: note ? note.to.map((id) => { const st = stMap[note.status[id]]; return { text: tName(id) + ': ' + (st ? st[0] : 'inte läst ännu'), fg: st ? st[1] : '#4A5263', weight: st ? st[2] : '500' }; }) : []
+      };
+    };
+    const myNotes = s.notes.filter((n) => n.to.includes('johan')).map((n) => {
+      const st = n.status.johan;
+      return { student: n.student, text: n.text, time: 'kl. ' + n.time, open: !st, done: !!st,
+        doneText: st === 'report' ? 'Skolpsykologen har fått ditt svar och hör av sig' : 'Kvitterad – skolpsykologen ser det',
+        bg: st ? '#FAF8FD' : '#F7F4FC', cls: st ? '' : 'glow',
+        ack: () => this.noteStatus(n.id, 'johan', 'ack'), report: () => this.noteStatus(n.id, 'johan', 'report') };
+    });
+    const notesNew = myNotes.filter((n) => n.open).length;
+    const flags = mine.map((f) => {
+      const L = lvl[f.level];
+      const handled = f.status !== 'Ej hanterad' && f.status !== 'Öppen';
+      const p = f.person;
+      return Object.assign({}, f, {
+        lvl: L[0], lvlBg: L[1], lvlFg: L[2], border: f.isNew ? '#1F4FD8' : L[3], cardBg: L[4],
+        isNew: !!f.isNew, law: !!f.law, informed: !!f.informedAt, informedAt: f.informedAt || '',
+        hasPerson: !!p, isAnon: !!f.anon, isGroup: !p && !f.anon, anonMeta: f.anonMeta || '',
+        personName: p ? p.name : '', initials: p ? p.initials : '', personMeta: p ? p.meta : '',
+        personBorder: f.level === 'akut' ? '#B42318' : '#1F4FD8',
+        avatarBg: f.level === 'akut' ? '#B42318' : '#E6ECFB', avatarFg: f.level === 'akut' ? '#fff' : '#1F4FD8',
+        canTake: !handled, canInform: !!f.law && !f.informedAt,
+        statusFg: handled ? '#1E6B3A' : (f.level === 'akut' ? '#B42318' : '#4A5263'),
+        take: () => this.update(f.id, { status: f.kind === 'Psykisk ohälsa' ? 'Hanteras av skolpsykolog (demo)' : 'Hanteras av rektor (demo)', isNew: false }),
+        inform: () => this.update(f.id, { informedAt: this.nowTime() }),
+        ...vigilFor(f)
+      });
+    });
+    const order = ['Sjuk', 'Lång håltimme', 'Mår dåligt', 'Läkare/tandläkare', 'Ej angiven'];
+    const colors = { 'Sjuk': '#6B7A99', 'Lång håltimme': '#D9822B', 'Mår dåligt': '#1F4FD8', 'Läkare/tandläkare': '#9AA6BD', 'Ej angiven': '#C3CAD6' };
+    const total = order.reduce((t, k) => t + s.counts[k], 0);
+    const bars = order.map((k) => ({ label: k, pct: Math.round(100 * s.counts[k] / total), color: colors[k] }));
+
+    const students = this.lessonStudents();
+    const doneMap = { giltig: ['Giltig – eleven har fått notis', '#1E6B3A'], ogiltig: ['Ogiltig – eleven har fått notis', '#8F1D16'], stod: ['Stödpass erbjudet – tor 15:00', '#163A9E'] };
+    const reasonStyle = { 'Lång håltimme': ['#D9822B', '#fff'], 'Orsak saknas': ['#FEF3E2', '#8A4B0F'], 'Personligt skäl': ['#EDE7F6', '#4A2D7A'] };
+    const lessonRows = students.map((st) => {
+      const d = s.decisions[st.id];
+      const rs = reasonStyle[st.reason] || ['#EEF1F5', '#3A4150'];
+      return Object.assign({}, st, {
+        reasonBg: rs[0], reasonFg: rs[1],
+        open: !d, done: !!d, doneText: d ? doneMap[d][0] : '', doneFg: d ? doneMap[d][1] : '',
+        border: d ? '#E3E7EE' : (st.reason === 'Lång håltimme' ? '#F3C98B' : '#D5DAE3'),
+        bg: d ? '#F8F9FB' : '#fff',
+        valid: () => this.decide(st.id, 'giltig'), invalid: () => this.decide(st.id, 'ogiltig'),
+        support: () => this.decide(st.id, 'stod'), undo: () => this.decide(st.id, null)
+      });
+    });
+    const gapIds = students.filter((st) => st.reason === 'Lång håltimme').map((st) => st.id);
+    const leftCount = students.filter((st) => !s.decisions[st.id]).length;
+    const akutCount = akutFor(role);
+    const staffTabs = [['psyk', 'Skolpsykolog: mående', akutFor('psyk'), '#4A2D7A'], ['rektor', 'Rektor: förbättring och trygghet', akutFor('rektor') + cnt('ny'), '#B42318'], ['lesson', 'Lärare: frånvaro', leftCount + plannedNew + notesNew, '#D9822B']].map(([id, label, count, badge]) => ({
+      label, count, badgeBg: count ? badge : '#9AA6BD',
+      bg: s.staffTab === id ? '#fff' : 'transparent', fg: s.staffTab === id ? '#1B2230' : '#4A5263',
+      shadow: s.staffTab === id ? '0 1px 3px rgba(20,30,50,0.15)' : 'none',
+      go: () => this.setState({ staffTab: id })
+    }));
+    const modeTabs = [['elev', 'Elev'], ['personal', 'Personal']].map(([id, label]) => ({
+      label, pressed: s.mode === id ? 'true' : 'false', bg: s.mode === id ? '#fff' : 'transparent', fg: s.mode === id ? '#1F4FD8' : '#fff',
+      go: () => { this.setState({ mode: id }); try { window.scrollTo(0, 0); } catch (e) {} }
+    }));
+    return {
+      modeTabs, isElevMode: s.mode === 'elev', isPersonalMode: s.mode === 'personal',
+      resetDemo: () => { try { localStorage.removeItem('elevappen-demo-v1'); } catch (e) {} location.reload(); },
+      myNotes,
+      tabs, schedule, absences, cats, flags, bars, total, staffTabs, lessonRows, leftCount,
+      gapStudents: gapIds.length,
+      approveAllGap: () => { const decisions = Object.assign({}, s.decisions); gapIds.forEach((id) => { if (!decisions[id]) decisions[id] = 'giltig'; }); this.setState({ decisions }); },
+      isSignal: s.staffTab !== 'lesson', isLesson: s.staffTab === 'lesson',
+      isPsyk: s.staffTab === 'psyk', isRektor: s.staffTab === 'rektor', lunch,
+      examWeeks, examWeek: s.examWeek, examItems: sel, examEmpty: sel.length === 0, examCount: sel.length, examWarn,
+      bestWeek: best, bestCount: load[best].length,
+      pickBest: () => this.setState({ examWeek: best }),
+      addExam: () => { if (!s.examAdded) this.setState({ examAdded: s.examWeek }); },
+      addExamBg: s.examAdded ? '#9AA6BD' : (examWarn ? '#B42318' : '#1B2230'),
+      addExamLabel: s.examAdded ? 'Provet är inlagt' : (examWarn ? 'Lägg in ändå v. ' + s.examWeek : 'Lägg in prov v. ' + s.examWeek),
+      examDone: !!s.examAdded, examDoneText: s.examAdded ? 'Provet är inlagt v. ' + s.examAdded + '. Eleverna får det i appen.' : '',
+      sugg, suggNew: cnt('ny'), suggPlanned: cnt('planerad'), suggDone: cnt('klar'),
+      isInfo: s.tab === 'info', infoList, openInfo, showBanner,
+      toggleAllInfo, allInfoLabel: allCollapsed ? 'Visa alla' : 'Minimera alla',
+      hasExpired: expiredCount > 0, expiredNote: expiredCount + ' meddelande har passerat sitt datum och tagits bort automatiskt.',
+      untilOpts,
+      isKal: s.tab === 'kal', week, dayOpts, quick, saveCal, planned, noPlanned: planned.length === 0,
+      showForm: s.showForm, formBtn: s.showForm ? 'Stäng' : '+ Lägg till',
+      toggleForm: () => this.setState({ showForm: !s.showForm }),
+      calTitle: s.calTitle, calTime: s.calTime,
+      setCalTitle: (e) => this.setState({ calTitle: e.target.value }),
+      setCalTime: (e) => this.setState({ calTime: e.target.value }),
+      toggleNotify: () => this.setState({ calNotify: !s.calNotify }),
+      notifyPressed: s.calNotify ? 'true' : 'false',
+      notifyBg: s.calNotify ? '#1F4FD8' : '#EEF1F5', notifyBorder: s.calNotify ? '#1F4FD8' : '#C3CAD6', notifyFg: s.calNotify ? '#fff' : '#1B2230',
+      notifyTrack: s.calNotify ? '#fff' : '#9AA6BD', notifyKnob: s.calNotify ? '25px' : '3px', notifyKnobBg: s.calNotify ? '#1F4FD8' : '#fff',
+      notifyTitle: s.calNotify ? 'Skicka till läraren: PÅ' : 'Skicka till läraren: AV',
+      clashText: s.calNotify ? 'Krockar med ' + clashL[1] + ' ' + clashL[0] + ' – ' + clashL[2] + ' får det direkt' : 'Bara du ser detta i din kalender',
+      saveBg: s.calTitle.trim() ? '#1F4FD8' : '#9AA6BD',
+      bannerBg: top ? P[top.prio].color : '#1F4FD8', bannerClass: top && top.prio === 'akut' ? 'glow' : '',
+      bannerTitle: top ? (top.prio === 'akut' ? 'AKUT: ' : 'Viktigt: ') + top.title : '',
+      prioOpts, prioHelp, postInfo, posted: s.posted,
+      infoTitle: s.infoTitle, infoText: s.infoText,
+      setInfoTitle: (e) => this.setState({ infoTitle: e.target.value, posted: false }),
+      setInfoText: (e) => this.setState({ infoText: e.target.value }),
+      postBg: s.infoTitle.trim() ? '#1F4FD8' : '#9AA6BD',
+      sigTitle: s.staffTab === 'psyk' ? 'Signaler om psykisk ohälsa' : 'Kränkning, trygghet och schema',
+      sigLogin: s.staffTab === 'psyk' ? 'Inloggad: Sara Holm, skolpsykolog (demo) · BankID · all åtkomst loggas' : 'Inloggad: Rektor (demo) · BankID · all åtkomst loggas',
+      sentTo: s.cat === 'Mår dåligt' ? 'Skolpsykologen' : 'Rektor',
+      isIdag: s.tab === 'idag', isFranvaro: s.tab === 'franvaro', isSag: s.tab === 'sag',
+      sent: s.sent, notSent: !s.sent, text: s.text,
+      setText: (e) => this.setState({ text: e.target.value }),
+      toggleAnon: () => this.setState({ anon: !s.anon }),
+      anonTrack: s.anon ? '#fff' : '#9AA6BD', anonKnob: s.anon ? '25px' : '3px',
+      anonBg: s.anon ? '#1F4FD8' : '#EEF1F5', anonBorder: s.anon ? '#1F4FD8' : '#C3CAD6', anonFg: s.anon ? '#fff' : '#1B2230',
+      anonPressed: s.anon ? 'true' : 'false', anonKnobBg: s.anon ? '#1F4FD8' : '#fff',
+      anonTitle: s.anon ? 'Anonym: PÅ' : 'Anonym: AV',
+      anonSub: s.anon ? 'Ingen ser vem du är. Tryck för att visa ditt namn.' : 'Ditt namn (Alva Svensson) visas. Tryck för att vara anonym.',
+      sendBg: s.cat ? '#1F4FD8' : '#9AA6BD',
+      send: () => this.send(),
+      again: () => this.setState({ sent: false, cat: null, text: '', anon: false }),
+      akutCount,
+      openCount: mine.filter((f) => f.status === 'Ej hanterad' || f.status === 'Öppen').length,
+      gapPct: Math.round(100 * s.counts['Lång håltimme'] / total),
+      gapCount: s.gapCount
+    };
+  }
+}
+
+comp = new Component({});
+const STORE_KEY = 'elevappen-demo-v1';
+try { const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (saved && typeof saved === 'object') Object.assign(comp.state, saved); } catch (e) {}
+const _render = render;
+render = function () { _render(); try { localStorage.setItem(STORE_KEY, JSON.stringify(comp.state)); } catch (e) {} };
+render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+</script>
+</body>
+</html>
