@@ -56,7 +56,10 @@ a{color:#1F4FD8}a:hover{color:#163A9E}
         <div style="font-size: 13px; color: #4A5263">Tisdag 2 december</div>
         <div style="font-size: 20px; font-weight: 700">Hej Alva</div>
       </div>
-      <div style="width: 40px; height: 40px; border-radius: 50%; background: #E6ECFB; color: #1F4FD8; font-weight: 700; display: flex; align-items: center; justify-content: center">AS</div>
+      <div style="display: flex; gap: 8px; align-items: center">
+        <button onClick="{{ showHelp }}" aria-label="Visa hjälp för den här sidan" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 2px solid #1F4FD8; background: #fff; color: #1F4FD8; font-size: 14px; font-weight: 700">? Hjälp</button>
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: #E6ECFB; color: #1F4FD8; font-weight: 700; display: flex; align-items: center; justify-content: center">AS</div>
+      </div>
     </div>
 
     <sc-if value="{{ showBanner }}" hint-placeholder-val="{{ false }}">
@@ -67,6 +70,21 @@ a{color:#1F4FD8}a:hover{color:#163A9E}
     </sc-if>
 
     <div style="flex-grow: 1; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 14px">
+
+    <sc-if value="{{ helpOn }}" hint-placeholder-val="{{ true }}">
+      <div style="border: 2px solid #1F4FD8; background: #F2F6FF; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+          <div style="font-size: 15px; font-weight: 700; color: #163A9E">Så gör du</div>
+          <button onClick="{{ hideHelp }}" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #9DB3EE; background: #fff; font-size: 13px; font-weight: 600; color: #163A9E">Dölj</button>
+        </div>
+        <sc-for list="{{ helpSteps }}" as="h" hint-placeholder-count="3">
+          <div style="display: flex; gap: 10px; align-items: flex-start">
+            <span style="width: 24px; height: 24px; border-radius: 50%; background: #1F4FD8; color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{ h.n }}</span>
+            <span style="font-size: 14px; line-height: 1.45; padding-top: 2px">{{ h.text }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
 
     <sc-if value="{{ isInfo }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 12px">
@@ -149,23 +167,141 @@ a{color:#1F4FD8}a:hover{color:#163A9E}
       </div>
     </sc-if>
 
+    <sc-if value="{{ isAmnen }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <sc-if value="{{ subjList }}" hint-placeholder-val="{{ true }}">
+          <div style="font-size: 18px; font-weight: 700">Mina ämnen</div>
+          <sc-for list="{{ subjects }}" as="sj" hint-placeholder-count="5">
+            <button onClick="{{ sj.open }}" style="display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 10px 12px; border-radius: 14px; border: 2px solid {{ sj.color }}; border-left-width: 8px; background: {{ sj.soft }}; color: #1B2230; text-align: left">
+              <span style="width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: {{ sj.color }}; color: #fff"><sc-if value="{{ sj.isMa }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h6"></path><path d="M8 4v6"></path><path d="M14 7h5"></path><path d="M5 17h6"></path><path d="M14 15l5 5"></path><path d="M19 15l-5 5"></path></svg></sc-if><sc-if value="{{ sj.isFy }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1.6"></circle><ellipse cx="12" cy="12" rx="9" ry="3.6"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"></ellipse></svg></sc-if><sc-if value="{{ sj.isSv }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"></path><path d="M4 20.5V5.5"></path><path d="M8 7h8"></path></svg></sc-if><sc-if value="{{ sj.isEn }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a14 14 0 0 1 0 18"></path><path d="M12 3a14 14 0 0 0 0 18"></path></svg></sc-if><sc-if value="{{ sj.isKe }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"></path><path d="M7.5 15h9"></path></svg></sc-if></span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 16px; font-weight: 700">{{ sj.name }}</span>
+                <span style="font-size: 12px; color: #3A4150">{{ sj.teacher }}</span>
+                <span style="display: flex; flex-wrap: wrap; gap: 4px">
+                  <sc-for list="{{ sj.chips }}" as="ch" hint-placeholder-count="2"><span style="font-size: 11px; font-weight: 700; border-radius: 6px; padding: 2px 7px; background: {{ ch.bg }}; color: {{ ch.fg }}">{{ ch.text }}</span></sc-for>
+                </span>
+              </span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+            </button>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{ subjDetail }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ closeSubj }}" style="align-self: flex-start; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid #C3CAD6; background: #fff; font-size: 14px; font-weight: 600">← Alla ämnen</button>
+          <div style="display: flex; align-items: center; gap: 12px; border-radius: 16px; padding: 14px; background: {{ sd.color }}; color: #fff">
+            <span style="width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.2); color: #fff"><sc-if value="{{ sd.isMa }}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h6"></path><path d="M8 4v6"></path><path d="M14 7h5"></path><path d="M5 17h6"></path><path d="M14 15l5 5"></path><path d="M19 15l-5 5"></path></svg></sc-if><sc-if value="{{ sd.isFy }}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1.6"></circle><ellipse cx="12" cy="12" rx="9" ry="3.6"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"></ellipse></svg></sc-if><sc-if value="{{ sd.isSv }}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"></path><path d="M4 20.5V5.5"></path><path d="M8 7h8"></path></svg></sc-if><sc-if value="{{ sd.isEn }}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a14 14 0 0 1 0 18"></path><path d="M12 3a14 14 0 0 0 0 18"></path></svg></sc-if><sc-if value="{{ sd.isKe }}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"></path><path d="M7.5 15h9"></path></svg></sc-if></span>
+            <div style="min-width: 0">
+              <div style="font-size: 20px; font-weight: 700">{{ sd.name }}</div>
+              <div style="font-size: 13px; opacity: 0.92">{{ sd.teacher }} · Närvaro {{ sd.attend }} %</div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #F4F6FA; border-radius: 12px; padding: 4px">
+            <sc-for list="{{ sdTabs }}" as="st" hint-placeholder-count="3">
+              <button onClick="{{ st.go }}" style="min-height: 44px; border: none; border-radius: 9px; font-size: 13px; font-weight: 700; padding: 0 4px; background: {{ st.bg }}; color: {{ st.fg }}">{{ st.label }}</button>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ sdShowMissed }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ sdNoMissed }}" hint-placeholder-val="{{ false }}"><div style="border-radius: 12px; background: #E7F5EC; color: #1E6B3A; padding: 12px; font-size: 14px; font-weight: 700">Du har inte missat något i det här ämnet.</div></sc-if>
+            <sc-for list="{{ sdMissed }}" as="ms" hint-placeholder-count="1">
+              <div style="border: 2px solid {{ sd.color }}; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+                <div style="font-size: 12px; font-weight: 700; color: {{ sd.color }}; text-transform: uppercase; letter-spacing: 0.04em">Du missade {{ ms.date }}</div>
+                <div style="font-size: 15px; font-weight: 700">Det här gick ni igenom: {{ ms.topic }}</div>
+                <div style="font-size: 13px; font-weight: 600; color: #3A4150">Gör så här för att komma ikapp ({{ ms.left }} kvar):</div>
+                <sc-for list="{{ ms.items }}" as="it" hint-placeholder-count="3">
+                  <button onClick="{{ it.toggle }}" aria-pressed="{{ it.pressed }}" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 10px; border-radius: 10px; border: 1px solid {{ it.border }}; background: {{ it.bg }}; color: #1B2230; text-align: left">
+                    <span style="width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 2px solid {{ it.boxBorder }}; background: {{ it.boxBg }}; color: #fff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+                    <span style="font-size: 14px; text-decoration: {{ it.strike }}">{{ it.text }}</span>
+                  </button>
+                </sc-for>
+                <div style="font-size: 13px; color: #3A4150">Frågor? Prata med {{ sd.teacherFirst }} eller skriv under "Säg till".</div>
+              </div>
+            </sc-for>
+          </sc-if>
+
+          <sc-if value="{{ sdShowHw }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ sdNoHw }}" hint-placeholder-val="{{ false }}"><div style="border-radius: 12px; background: #E7F5EC; color: #1E6B3A; padding: 12px; font-size: 14px; font-weight: 700">Inga läxor i det här ämnet just nu.</div></sc-if>
+            <sc-for list="{{ sdHw }}" as="hw" hint-placeholder-count="1">
+              <div style="border: 2px solid {{ hw.border }}; border-left: 8px solid {{ hw.color }}; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: {{ hw.bg }}">
+                <span style="align-self: flex-start; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; background: {{ hw.dueBg }}; color: {{ hw.dueFg }}">Till {{ hw.dueLabel }}</span>
+                <div style="font-size: 15px; font-weight: 700; text-decoration: {{ hw.strike }}">{{ hw.title }}</div>
+                <sc-if value="{{ hw.hasDesc }}" hint-placeholder-val="{{ true }}"><div style="font-size: 13px; color: #3A4150">{{ hw.desc }}</div></sc-if>
+                <button onClick="{{ hw.toggle }}" aria-pressed="{{ hw.pressed }}" style="min-height: 44px; border-radius: 10px; font-size: 14px; font-weight: 700; border: 2px solid {{ hw.btnBorder }}; background: {{ hw.btnBg }}; color: {{ hw.btnFg }}">{{ hw.btnLabel }}</button>
+              </div>
+            </sc-for>
+          </sc-if>
+
+          <sc-if value="{{ sdShowGrade }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size: 12px; color: #4A5263; background: #F4F6FA; border-radius: 10px; padding: 8px 10px">Exempeltext i enkla ord. I den riktiga appen bygger texten på Skolverkets kursplan för ämnet.</div>
+            <div style="border: 1px solid #E3E7EE; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+              <div style="font-size: 15px; font-weight: 700">Det här ingår</div>
+              <sc-for list="{{ sdAreas }}" as="ar" hint-placeholder-count="4">
+                <div style="display: flex; gap: 8px; align-items: flex-start"><span style="width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; background: {{ sd.color }}"></span><span style="font-size: 14px">{{ ar }}</span></div>
+              </sc-for>
+            </div>
+            <sc-for list="{{ sdLevels }}" as="lv" hint-placeholder-count="3">
+              <div style="border-radius: 14px; padding: 12px; display: flex; gap: 12px; align-items: flex-start; background: {{ lv.bg }}">
+                <span style="width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; background: {{ lv.color }}; color: #fff">{{ lv.grade }}</span>
+                <div><div style="font-size: 14px; font-weight: 700">{{ lv.title }}</div><div style="font-size: 14px; line-height: 1.45; color: #1B2230">{{ lv.text }}</div></div>
+              </div>
+            </sc-for>
+          </sc-if>
+        </sc-if>
+      </div>
+    </sc-if>
+
     <sc-if value="{{ isIdag }}" hint-placeholder-val="{{ true }}">
       <div style="display: flex; flex-direction: column; gap: 14px">
-        <div style="font-size: 15px; font-weight: 600">Schema idag</div>
+        <div style="font-size: 17px; font-weight: 700">Viktigast nu</div>
+        <sc-for list="{{ prio }}" as="pr" hint-placeholder-count="3">
+          <button onClick="{{ pr.go }}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px; border-radius: 14px; border: 2px solid {{ pr.color }}; border-left-width: 8px; background: {{ pr.soft }}; color: #1B2230; text-align: left">
+            <sc-if value="{{ pr.hasSubj }}" hint-placeholder-val="{{ true }}"><span style="width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: {{ pr.color }}; color: #fff"><sc-if value="{{ pr.isMa }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h6"></path><path d="M8 4v6"></path><path d="M14 7h5"></path><path d="M5 17h6"></path><path d="M14 15l5 5"></path><path d="M19 15l-5 5"></path></svg></sc-if><sc-if value="{{ pr.isFy }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1.6"></circle><ellipse cx="12" cy="12" rx="9" ry="3.6"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"></ellipse></svg></sc-if><sc-if value="{{ pr.isSv }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"></path><path d="M4 20.5V5.5"></path><path d="M8 7h8"></path></svg></sc-if><sc-if value="{{ pr.isEn }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a14 14 0 0 1 0 18"></path><path d="M12 3a14 14 0 0 0 0 18"></path></svg></sc-if><sc-if value="{{ pr.isKe }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"></path><path d="M7.5 15h9"></path></svg></sc-if></span></sc-if>
+            <sc-if value="{{ pr.noSubj }}" hint-placeholder-val="{{ false }}"><span style="width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: {{ pr.color }}; color: #fff; font-size: 20px; font-weight: 700">!</span></sc-if>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: 700">{{ pr.title }}</span>
+              <span style="font-size: 13px; color: #3A4150">{{ pr.sub }}</span>
+            </span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="m9 6 6 6-6 6"></path></svg>
+          </button>
+        </sc-for>
+        <sc-if value="{{ prioEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius: 14px; background: #E7F5EC; color: #1E6B3A; padding: 14px; font-size: 15px; font-weight: 700">Inget brådskande just nu. Bra jobbat!</div>
+        </sc-if>
+
+        <div style="font-size: 15px; font-weight: 600; margin-top: 6px">Schema idag</div>
         <sc-for list="{{ schedule }}" as="p" hint-placeholder-count="4">
-          <div style="display: flex; gap: 12px; align-items: stretch">
-            <div style="width: 48px; font-size: 13px; font-weight: 600; color: #4A5263; padding-top: 10px">{{ p.time }}</div>
-            <div style="flex: 1; border-radius: 12px; padding: 10px 12px; background: {{ p.bg }}; border: 1px solid {{ p.border }}">
-              <div style="font-size: 15px; font-weight: 600; color: {{ p.fg }}">{{ p.name }}</div>
-              <div style="font-size: 13px; color: #4A5263">{{ p.sub }}</div>
+          <div style="display: flex; gap: 10px; align-items: stretch">
+            <div style="width: 44px; font-size: 13px; font-weight: 600; color: #4A5263; padding-top: 12px">{{ p.time }}</div>
+            <div style="flex: 1; display: flex; gap: 10px; align-items: center; border-radius: 12px; padding: 10px 12px; background: {{ p.bg }}; border: 1px solid {{ p.border }}; border-left: 6px solid {{ p.bar }}">
+              <sc-if value="{{ p.hasSubj }}" hint-placeholder-val="{{ true }}"><span style="width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: {{ p.color }}; color: #fff"><sc-if value="{{ p.isMa }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h6"></path><path d="M8 4v6"></path><path d="M14 7h5"></path><path d="M5 17h6"></path><path d="M14 15l5 5"></path><path d="M19 15l-5 5"></path></svg></sc-if><sc-if value="{{ p.isFy }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1.6"></circle><ellipse cx="12" cy="12" rx="9" ry="3.6"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"></ellipse></svg></sc-if><sc-if value="{{ p.isSv }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"></path><path d="M4 20.5V5.5"></path><path d="M8 7h8"></path></svg></sc-if><sc-if value="{{ p.isEn }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a14 14 0 0 1 0 18"></path><path d="M12 3a14 14 0 0 0 0 18"></path></svg></sc-if><sc-if value="{{ p.isKe }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"></path><path d="M7.5 15h9"></path></svg></sc-if></span></sc-if>
+              <div style="min-width: 0">
+                <div style="font-size: 15px; font-weight: 600; color: {{ p.fg }}">{{ p.name }}</div>
+                <div style="font-size: 13px; color: #4A5263">{{ p.sub }}</div>
+              </div>
             </div>
           </div>
         </sc-for>
-        <div style="font-size: 15px; font-weight: 600; margin-top: 6px">Uppgifter</div>
-        <div style="border: 1px solid #D5DAE3; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
-          <div style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 14px">Labbrapport: pendeln</span><span style="font-size: 12px; font-weight: 600; color: #8A4B0F; background: #FEF3E2; border-radius: 6px; padding: 2px 8px">Fre</span></div>
-          <div style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 14px">Ma2c: övningar 3.1–3.4</span><span style="font-size: 12px; font-weight: 600; color: #4A5263; background: #EEF1F5; border-radius: 6px; padding: 2px 8px">Mån</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 6px">
+          <div style="font-size: 15px; font-weight: 600">Mina läxor</div>
+          <div style="font-size: 13px; font-weight: 600; color: #4A5263">{{ hwLeft }} kvar att göra</div>
         </div>
+        <sc-for list="{{ hwStudent }}" as="hw" hint-placeholder-count="3">
+          <div style="border: 2px solid {{ hw.border }}; border-left: 8px solid {{ hw.color }}; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: {{ hw.bg }}">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+              <span style="font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; background: {{ hw.color }}; color: #fff">{{ hw.subj }}</span>
+              <span style="font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; background: {{ hw.dueBg }}; color: {{ hw.dueFg }}">Till {{ hw.dueLabel }}</span>
+              <sc-if value="{{ hw.isNew }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; background: #1F4FD8; color: #fff">NY</span></sc-if>
+            </div>
+            <div style="font-size: 15px; font-weight: 700; text-decoration: {{ hw.strike }}">{{ hw.title }}</div>
+            <sc-if value="{{ hw.hasDesc }}" hint-placeholder-val="{{ true }}"><div style="font-size: 13px; color: #3A4150; line-height: 1.45">{{ hw.desc }}</div></sc-if>
+            <div style="font-size: 12px; color: #4A5263">Från {{ hw.from }}</div>
+            <button onClick="{{ hw.toggle }}" aria-pressed="{{ hw.pressed }}" style="min-height: 44px; border-radius: 10px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; border: 2px solid {{ hw.btnBorder }}; background: {{ hw.btnBg }}; color: {{ hw.btnFg }}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+              {{ hw.btnLabel }}
+            </button>
+          </div>
+        </sc-for>
         <div style="font-size: 15px; font-weight: 600; margin-top: 6px">Veckans lunch</div>
         <div style="border: 1px solid #D5DAE3; border-radius: 12px; overflow: hidden">
           <sc-for list="{{ lunch }}" as="l" hint-placeholder-count="5">
@@ -217,16 +353,44 @@ a{color:#1F4FD8}a:hover{color:#163A9E}
 
     <sc-if value="{{ isSag }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="border: 2px solid #1E6B3A; border-radius: 14px; padding: 12px 14px; background: #F1F9F3; display: flex; flex-direction: column; gap: 10px">
+          <div style="font-size: 16px; font-weight: 700; color: #1E6B3A">Din trygga vuxen</div>
+          <sc-if value="{{ noTrusted }}" hint-placeholder-val="{{ true }}">
+            <div style="font-size: 13px; line-height: 1.45">Välj en vuxen på skolan som du litar på. När du vill prata trycker du på en knapp, så får bara hen veta det.</div>
+            <sc-for list="{{ adults }}" as="ad" hint-placeholder-count="3">
+              <button onClick="{{ ad.pick }}" style="min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 12px; border: 1px solid #B9DEC6; background: #fff; text-align: left; color: #1B2230">
+                <span style="width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; background: #1E6B3A; color: #fff">{{ ad.initials }}</span>
+                <span style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700">{{ ad.name }}</span><span style="font-size: 12px; color: #4A5263">{{ ad.role }}</span></span>
+              </button>
+            </sc-for>
+          </sc-if>
+          <sc-if value="{{ hasTrusted }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <span style="width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; background: #1E6B3A; color: #fff">{{ trustedInitials }}</span>
+              <div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 700">{{ trustedName }}</div><div style="font-size: 12px; color: #4A5263">{{ trustedRole }}</div></div>
+              <button onClick="{{ changeTrusted }}" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #B9DEC6; background: #fff; font-size: 13px; font-weight: 600">Byt</button>
+            </div>
+            <sc-if value="{{ canAskTalk }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ askTalk }}" style="min-height: 50px; border-radius: 12px; border: none; background: #1E6B3A; color: #fff; font-size: 16px; font-weight: 700">Jag vill prata med {{ trustedFirst }}</button>
+            </sc-if>
+            <sc-if value="{{ talkPending }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size: 14px; font-weight: 600; color: #1E6B3A; background: #fff; border-radius: 10px; padding: 10px 12px">{{ talkStatus }}</div>
+            </sc-if>
+          </sc-if>
+        </div>
+
         <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
-          <div style="font-size: 18px; font-weight: 700">Är något jobbigt?</div>
-          <div style="font-size: 14px; color: #4A5263">"Mår dåligt" går bara till skolpsykologen. Mobbning och otrygghet går till rektor, som måste utreda det.</div>
+          <div style="font-size: 18px; font-weight: 700; margin-top: 4px">Säg till om något</div>
+          <div style="font-size: 13px; color: #4A5263">"Mår dåligt" går bara till skolpsykologen. Mobbning och otrygghet går till rektor, som måste utreda det.</div>
+          <div style="font-size: 14px; font-weight: 700">1. Vad gäller det?</div>
           <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
             <sc-for list="{{ cats }}" as="c" hint-placeholder-count="4">
               <button onClick="{{ c.pick }}" style="min-height: 56px; text-align: left; font-size: 14px; font-weight: 600; padding: 10px 12px; border-radius: 12px; border: 2px solid {{ c.border }}; background: {{ c.bg }}; color: #1B2230">{{ c.label }}</button>
             </sc-for>
           </div>
-          <label for="msg" style="font-size: 13px; font-weight: 600">Berätta mer (frivilligt)</label>
+          <label for="msg" style="font-size: 14px; font-weight: 700">2. Berätta mer (frivilligt)</label>
           <textarea id="msg" value="{{ text }}" onChange="{{ setText }}" rows="3" placeholder="Vad har hänt? Var och när?" style="font-size: 14px; border: 1px solid #C3CAD6; border-radius: 12px; padding: 10px; resize: none"></textarea>
+          <div style="font-size: 14px; font-weight: 700">3. Vill du vara anonym?</div>
           <button onClick="{{ toggleAnon }}" aria-pressed="{{ anonPressed }}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; border-radius: 14px; border: 2px solid {{ anonBorder }}; background: {{ anonBg }}; color: {{ anonFg }}; text-align: left">
             <span style="width: 52px; height: 30px; border-radius: 15px; background: {{ anonTrack }}; position: relative; flex-shrink: 0"><span style="position: absolute; top: 3px; left: {{ anonKnob }}; width: 24px; height: 24px; border-radius: 50%; background: {{ anonKnobBg }}; box-shadow: 0 1px 2px rgba(0,0,0,0.25)"></span></span>
             <span style="display: flex; flex-direction: column; gap: 2px">
@@ -234,14 +398,37 @@ a{color:#1F4FD8}a:hover{color:#163A9E}
               <span style="font-size: 13px; font-weight: 500">{{ anonSub }}</span>
             </span>
           </button>
-          <button onClick="{{ send }}" style="min-height: 48px; border-radius: 12px; border: none; font-size: 15px; font-weight: 600; background: {{ sendBg }}; color: #fff">Skicka</button>
+          <button onClick="{{ send }}" style="min-height: 48px; border-radius: 12px; border: none; font-size: 15px; font-weight: 600; background: {{ sendBg }}; color: #fff">4. Skicka</button>
         </sc-if>
         <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
           <div style="border-radius: 14px; background: #E7F5EC; padding: 16px; display: flex; flex-direction: column; gap: 6px">
             <div style="font-size: 17px; font-weight: 700; color: #1E6B3A">Tack för att du sa till</div>
-            <div style="font-size: 14px; color: #1E4D30">{{ sentTo }} har fått det nu och hör av sig senast nästa skoldag.</div>
+            <div style="font-size: 14px; color: #1E4D30">{{ sentTo }} har fått det. Svaret kommer under "Dina ärenden" här nedanför, även om du är anonym.</div>
           </div>
           <button onClick="{{ again }}" style="min-height: 44px; border-radius: 12px; border: 1px solid #C3CAD6; background: #fff; font-size: 14px; font-weight: 600">Skicka något mer</button>
+        </sc-if>
+        <sc-if value="{{ hasThreads }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size: 16px; font-weight: 700; margin-top: 4px">Dina ärenden</div>
+          <sc-for list="{{ threads }}" as="th" hint-placeholder-count="1">
+            <div style="border: 2px solid {{ th.border }}; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+                <span style="font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; background: #EEF1F5; color: #3A4150">{{ th.cat }}</span>
+                <sc-if value="{{ th.isNew }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; background: #1F4FD8; color: #fff">NYTT SVAR</span></sc-if>
+                <span style="font-size: 12px; color: #4A5263">{{ th.anonLabel }}</span>
+              </div>
+              <sc-for list="{{ th.msgs }}" as="m" hint-placeholder-count="2">
+                <div style="align-self: {{ m.align }}; max-width: 85%; background: {{ m.bg }}; color: {{ m.fg }}; border-radius: 12px; padding: 8px 10px">
+                  <div style="font-size: 11px; font-weight: 700; opacity: 0.85">{{ m.who }} · {{ m.time }}</div>
+                  <div style="font-size: 14px; line-height: 1.4; white-space: pre-line">{{ m.text }}</div>
+                </div>
+              </sc-for>
+              <label for="{{ th.inputId }}" style="font-size: 12px; font-weight: 600; color: #4A5263">Svara</label>
+              <div style="display: flex; gap: 6px">
+                <input id="{{ th.inputId }}" value="{{ th.draft }}" onChange="{{ th.setDraft }}" placeholder="Skriv ett svar…" style="flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; font-size: 14px; border: 1px solid #C3CAD6; border-radius: 10px; padding: 0 10px">
+                <button onClick="{{ th.send }}" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: none; background: #1F4FD8; color: #fff; font-size: 14px; font-weight: 700">Skicka</button>
+              </div>
+            </div>
+          </sc-for>
         </sc-if>
         <div style="font-size: 13px; color: #4A5263; border-top: 1px solid #E3E7EE; padding-top: 10px">Akut fara: ring 112. Vill du prata med någon nu: BRIS 116 111.</div>
       </div>
@@ -249,10 +436,11 @@ a{color:#1F4FD8}a:hover{color:#163A9E}
 
     </div>
 
-    <nav style="position: sticky; bottom: 0; z-index: 10; background: #fff; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #E3E7EE">
-      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
-        <button onClick="{{ t.go }}" class="{{ t.cls }}" style="position: relative; min-height: 48px; border: 2px solid {{ t.ring }}; border-radius: 10px; font-size: 12px; font-weight: 600; padding: 0 2px; background: {{ t.bg }}; color: {{ t.fg }}">
-          {{ t.label }}
+    <nav style="position: sticky; bottom: 0; z-index: 10; background: #fff; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #E3E7EE">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6">
+        <button onClick="{{ t.go }}" class="{{ t.cls }}" style="position: relative; min-height: 48px; border: 2px solid {{ t.ring }}; border-radius: 10px; font-size: 11px; font-weight: 600; padding: 4px 1px; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: {{ t.bg }}; color: {{ t.fg }}">
+          <sc-if value="{{ t.iIdag }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg></sc-if><sc-if value="{{ t.iAm }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></sc-if><sc-if value="{{ t.iKal }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg></sc-if><sc-if value="{{ t.iInfo }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg></sc-if><sc-if value="{{ t.iFr }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></sc-if><sc-if value="{{ t.iSag }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg></sc-if>
+          <span>{{ t.label }}</span>
           <sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}">
             <span class="{{ t.dotCls }}" style="position: absolute; top: -6px; right: -2px; min-width: 20px; height: 20px; border-radius: 10px; padding: 0 5px; box-sizing: border-box; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #fff; background: {{ t.badgeBg }}; color: #fff">{{ t.badge }}</span>
           </sc-if>
@@ -280,6 +468,24 @@ a{color:#1F4FD8}a:hover{color:#163A9E}
       </sc-for>
     </div>
 
+    <sc-if value="{{ staffHelpOn }}" hint-placeholder-val="{{ true }}">
+      <div style="border: 2px solid #1F4FD8; background: #F2F6FF; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+          <div style="font-size: 15px; font-weight: 700; color: #163A9E">Så gör du i den här vyn</div>
+          <button onClick="{{ hideStaffHelp }}" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #9DB3EE; background: #fff; font-size: 13px; font-weight: 600; color: #163A9E">Dölj</button>
+        </div>
+        <sc-for list="{{ staffHelp }}" as="h" hint-placeholder-count="3">
+          <div style="display: flex; gap: 10px; align-items: flex-start">
+            <span style="width: 24px; height: 24px; border-radius: 50%; background: #1F4FD8; color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{ h.n }}</span>
+            <span style="font-size: 14px; line-height: 1.45; padding-top: 2px">{{ h.text }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ staffHelpOff }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ showStaffHelp }}" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid #1F4FD8; background: #fff; color: #1F4FD8; font-size: 14px; font-weight: 700">? Visa hjälp för den här vyn</button>
+    </sc-if>
+
     <!-- ELEVHÄLSA -->
     <sc-if value="{{ isSignal }}" hint-placeholder-val="{{ true }}">
     <div style="display: flex; flex-direction: column; gap: 18px">
@@ -287,6 +493,26 @@ a{color:#1F4FD8}a:hover{color:#163A9E}
         <div style="font-size: 20px; font-weight: 700">{{ sigTitle }}</div>
         <div style="font-size: 12px; color: #4A5263">{{ sigLogin }}</div>
       </div>
+      <sc-for list="{{ talkCards }}" as="tk" hint-placeholder-count="1">
+        <div class="{{ tk.cls }}" style="border: 2px solid #1E6B3A; border-radius: 14px; padding: 14px; background: #F1F9F3; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <div style="display: flex; gap: 12px; align-items: center; flex: 1 1 260px; min-width: 0">
+            <span style="width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; background: #1E6B3A; color: #fff">AS</span>
+            <div style="min-width: 0">
+              <div style="font-size: 12px; font-weight: 700; color: #1E6B3A; text-transform: uppercase; letter-spacing: 0.05em">Du är vald som trygg vuxen · {{ tk.time }}</div>
+              <div style="font-size: 18px; font-weight: 700">{{ tk.student }} vill prata med dig</div>
+              <div style="font-size: 13px; color: #3A4150">Välj en tid, så får eleven beskedet direkt.</div>
+            </div>
+          </div>
+          <sc-if value="{{ tk.open }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <sc-for list="{{ tk.slots }}" as="sl" hint-placeholder-count="3">
+                <button onClick="{{ sl.pick }}" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: none; background: #1E6B3A; color: #fff; font-size: 14px; font-weight: 600">{{ sl.label }}</button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ tk.done }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 700; color: #1E6B3A">{{ tk.doneText }}</span></sc-if>
+        </div>
+      </sc-for>
 
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px">
         <div style="border-radius: 12px; background: #FDECEC; padding: 12px"><div style="font-size: 12px; font-weight: 600; color: #8F1D16">Akuta, ej hanterade</div><div style="font-size: 26px; font-weight: 700; color: #8F1D16">{{ akutCount }}</div></div>
@@ -426,6 +652,24 @@ a{color:#1F4FD8}a:hover{color:#163A9E}
                   </sc-for>
                 </div>
               </sc-if>
+
+              <sc-if value="{{ f.hasThread }}" hint-placeholder-val="{{ false }}">
+                <div style="border: 1px solid #C9D6F5; border-radius: 12px; padding: 10px 12px; background: #F7F9FF; display: flex; flex-direction: column; gap: 8px">
+                  <div style="font-size: 14px; font-weight: 700; color: #163A9E">Dialog med eleven</div>
+                  <sc-if value="{{ f.threadAnon }}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; color: #4A5263">Eleven är anonym. Du kan svara och ställa frågor utan att få veta vem det är.</div></sc-if>
+                  <sc-for list="{{ f.tmsgs }}" as="m" hint-placeholder-count="2">
+                    <div style="align-self: {{ m.align }}; max-width: 85%; background: {{ m.bg }}; color: {{ m.fg }}; border-radius: 12px; padding: 8px 10px">
+                      <div style="font-size: 11px; font-weight: 700; opacity: 0.85">{{ m.who }} · {{ m.time }}</div>
+                      <div style="font-size: 14px; line-height: 1.4; white-space: pre-line">{{ m.text }}</div>
+                    </div>
+                  </sc-for>
+                  <label for="{{ f.replyId }}" style="font-size: 12px; font-weight: 600; color: #4A5263">Skriv till eleven</label>
+                  <div style="display: flex; gap: 6px">
+                    <input id="{{ f.replyId }}" value="{{ f.replyDraft }}" onChange="{{ f.setReply }}" placeholder="T.ex. Tack för att du sa till. Var hände det?" style="flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; font-size: 14px; border: 1px solid #C3CAD6; border-radius: 10px; padding: 0 10px">
+                    <button onClick="{{ f.sendReply }}" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: none; background: #1F4FD8; color: #fff; font-size: 14px; font-weight: 700">Skicka</button>
+                  </div>
+                </div>
+              </sc-if>
             </div>
           </sc-for>
         </div>
@@ -499,6 +743,27 @@ a{color:#1F4FD8}a:hover{color:#163A9E}
         <div style="font-size: 12px; color: #4A5263">Inloggad: Johan Ek, lärare Ma2c (demo)</div>
       </div>
 
+      <sc-for list="{{ talkCards }}" as="tk" hint-placeholder-count="1">
+        <div class="{{ tk.cls }}" style="border: 2px solid #1E6B3A; border-radius: 14px; padding: 14px; background: #F1F9F3; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <div style="display: flex; gap: 12px; align-items: center; flex: 1 1 260px; min-width: 0">
+            <span style="width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; background: #1E6B3A; color: #fff">AS</span>
+            <div style="min-width: 0">
+              <div style="font-size: 12px; font-weight: 700; color: #1E6B3A; text-transform: uppercase; letter-spacing: 0.05em">Du är vald som trygg vuxen · {{ tk.time }}</div>
+              <div style="font-size: 18px; font-weight: 700">{{ tk.student }} vill prata med dig</div>
+              <div style="font-size: 13px; color: #3A4150">Välj en tid, så får eleven beskedet direkt.</div>
+            </div>
+          </div>
+          <sc-if value="{{ tk.open }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <sc-for list="{{ tk.slots }}" as="sl" hint-placeholder-count="3">
+                <button onClick="{{ sl.pick }}" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: none; background: #1E6B3A; color: #fff; font-size: 14px; font-weight: 600">{{ sl.label }}</button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ tk.done }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 700; color: #1E6B3A">{{ tk.doneText }}</span></sc-if>
+        </div>
+      </sc-for>
+
       <sc-for list="{{ myNotes }}" as="nt" hint-placeholder-count="1">
         <div class="{{ nt.cls }}" style="border: 2px solid #4A2D7A; border-radius: 14px; padding: 14px; background: {{ nt.bg }}; display: flex; flex-wrap: wrap; gap: 14px; align-items: center">
           <div style="display: flex; gap: 12px; align-items: center; flex: 1 1 280px; min-width: 0">
@@ -526,6 +791,30 @@ a{color:#1F4FD8}a:hover{color:#163A9E}
       <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #FEF3E2; border: 1px solid #F3C98B; border-radius: 12px; padding: 12px 14px">
         <div style="font-size: 14px; color: #6B3A0B; flex: 1 1 260px"><strong>{{ gapStudents }} elever</strong> gick hem på grund av den långa håltimmen. Skolans riktlinje: sådan frånvaro kan markeras giltig medan schemat ses över.</div>
         <button onClick="{{ approveAllGap }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; background: #8A4B0F; color: #fff; font-size: 14px; font-weight: 600">Markera alla håltimme som giltig</button>
+      </div>
+
+      <div style="border: 2px solid #1F4FD8; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 16px; font-weight: 700">Ge läxa · Ma2c, NA22b</div>
+        <label for="hwt" style="font-size: 13px; font-weight: 600">1. Vad ska eleverna göra?</label>
+        <input id="hwt" value="{{ hwTitle }}" onChange="{{ setHwTitle }}" placeholder="T.ex. Övningar 3.5–3.8" style="font-size: 14px; border: 1px solid #C3CAD6; border-radius: 10px; padding: 10px; min-height: 44px; box-sizing: border-box">
+        <label for="hwd" style="font-size: 13px; font-weight: 600">2. Mer info (frivilligt)</label>
+        <textarea id="hwd" value="{{ hwDesc }}" onChange="{{ setHwDesc }}" rows="2" placeholder="T.ex. Sida 118–120. Visa uträkningar." style="font-size: 14px; border: 1px solid #C3CAD6; border-radius: 10px; padding: 10px; resize: vertical"></textarea>
+        <div style="font-size: 13px; font-weight: 600">3. Klar till</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{ hwDueOpts }}" as="d" hint-placeholder-count="4">
+            <button onClick="{{ d.pick }}" style="min-height: 44px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 700; border: 2px solid {{ d.border }}; background: {{ d.bg }}; color: {{ d.fg }}">{{ d.label }}</button>
+          </sc-for>
+        </div>
+        <button onClick="{{ giveHw }}" style="min-height: 46px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; background: {{ giveHwBg }}; color: #fff">4. Skicka läxan till klassen</button>
+        <sc-if value="{{ hwGiven }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 600; color: #1E6B3A">Skickat. Läxan syns nu under "Mina läxor" hos eleverna.</div></sc-if>
+        <div style="font-size: 13px; font-weight: 700; margin-top: 4px">Dina läxor till klassen</div>
+        <sc-for list="{{ hwTeacher }}" as="ht" hint-placeholder-count="2">
+          <div style="border: 1px solid #E3E7EE; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px"><span style="font-size: 14px; font-weight: 700">{{ ht.title }}</span><span style="font-size: 12px; font-weight: 600; color: #4A5263">Till {{ ht.dueLabel }}</span></div>
+            <div style="height: 8px; border-radius: 4px; background: #EEF1F5"><div style="height: 8px; border-radius: 4px; width: {{ ht.pct }}%; background: #1E6B3A"></div></div>
+            <div style="font-size: 12px; color: #3A4150">{{ ht.doneCount }} av 28 elever har markerat klar · Alva: {{ ht.alva }}</div>
+          </div>
+        </sc-for>
       </div>
 
       <div style="border: 2px solid #1B2230; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
@@ -701,13 +990,19 @@ class Component extends DCLogic {
     this.state = {
       mode: 'elev', tab: 'idag', staffTab: 'psyk', cat: null, text: '', anon: false, sent: false, n: 1,
       examWeek: 50, examAdded: null,
-      reasons: {}, decisions: {}, vigil: {}, notes: [], suggSt: { s1: 'ny', s2: 'ny', s3: 'planerad' },
+      hwTitle: '', hwDesc: '', hwDue: 'Fre', hwGiven: false, subj: null, sdTab: 'missat', missedDone: {},
+      homework: [
+        { id: 'h1', subj: 'Fysik 1', title: 'Labbrapport: pendeln', desc: 'Skriv rapporten enligt mallen och lämna in den digitalt.', due: 'Fre', from: 'Omar Haddad', done: false, others: 9, mine: false },
+        { id: 'h2', subj: 'Svenska 2', title: 'Läs kapitel 4', desc: 'Skriv tre frågor om texten som vi diskuterar på lektionen.', due: 'Tor', from: 'Eva Ström', done: true, others: 17, mine: false },
+        { id: 'h3', subj: 'Matematik 2c', title: 'Övningar 3.1–3.4', desc: 'Sida 112–115. Visa uträkningar.', due: 'Mån2', from: 'Johan Ek', done: false, others: 12, mine: true }
+      ],
+      reasons: {}, decisions: {}, vigil: {}, notes: [], threads: [], drafts: {}, replies: {}, trusted: null, talk: null, helpHidden: {}, staffHelpHidden: {}, suggSt: { s1: 'ny', s2: 'ny', s3: 'planerad' },
       infoTitle: '', infoText: '', infoPrio: 'vanlig', infoUntil: 9, posted: false, collapsed: {},
       cal: [{ id: 'c1', day: 'Ons', time: '17:00', title: 'Fotbollsträning', notify: false }],
       showForm: false, calTitle: '', calDay: 'Tor', calTime: '10:00', calNotify: true,
       info: [
         { id: 'i0', prio: 'vanlig', unread: false, date: '24 nov', from: 'Skolan', title: 'Skolfotografering 1 december', text: 'Fotografering i aulan.', untilDay: 1, until: '1 dec' },
-        { id: 'i1', prio: 'viktig', unread: true, untilDay: 12, until: '12 dec', date: 'I dag 08:05', from: 'Rektor', title: 'Orolig för läget i världen? Du är inte ensam', text: 'Många känner oro just nu när det pratas om krig och kriser. Det är helt normalt.\nKuratorn har extra öppet tis och tor kl. 12–13 i rum C14. Du kan också skriva under "Säg till".' },
+        { id: 'i1', prio: 'vanlig', unread: true, untilDay: 12, until: '12 dec', date: 'I dag 08:05', from: 'Rektor', title: 'Orolig för läget i världen? Du är inte ensam', text: 'Många känner oro just nu när det pratas om krig och kriser. Det är helt normalt.\nKuratorn har extra öppet tis och tor kl. 12–13 i rum C14. Du kan också skriva under "Säg till".' },
         { id: 'i2', prio: 'vanlig', unread: true, untilDay: 19, until: '19 dec', date: 'Mån 1 dec', from: 'Skolan', title: 'Julavslutning 19 december', text: 'Samling i aulan kl. 10.00. Skolan slutar kl. 12.00.' },
         { id: 'i3', prio: 'vanlig', unread: false, untilDay: 12, until: '12 dec', date: '27 nov', from: 'Skolan', title: 'Studiedag fredag 12 december', text: 'Ingen undervisning. Matsalen är stängd.' }
       ],
@@ -752,7 +1047,10 @@ class Component extends DCLogic {
       law: s.cat === 'Mobbning / kränkning', status: 'Ej hanterad'
     };
     if (s.anon) { f.anon = true; f.anonMeta = 'NA22b · eleven valde att inte visa sitt namn'; } else { f.person = this.alva(); }
-    this.setState({ flags: [f].concat(s.flags), sent: true, n: s.n + 1 });
+    const th = { id: 't' + s.n, flagId: f.id, cat: s.cat, anon: s.anon, newForElev: false,
+      msgs: [{ from: 'elev', text: t || ('Jag vill säga till om: ' + s.cat.toLowerCase()), time: this.nowTime() }] };
+    f.threadId = th.id;
+    this.setState({ flags: [f].concat(s.flags), threads: [th].concat(s.threads), sent: true, n: s.n + 1 });
   }
   setVigil(id, patch) { const v = Object.assign({}, this.state.vigil); v[id] = Object.assign({ open: false, sel: { johan: true, karin: true }, text: '' }, v[id] || {}, patch); this.setState({ vigil: v }); }
   noteStatus(noteId, who, st) {
@@ -760,6 +1058,13 @@ class Component extends DCLogic {
     const note = notes.find((n) => n.id === noteId);
     const flags = st === 'report' ? this.state.flags.map((f) => f.id === note.flagId ? Object.assign({}, f, { isNew: true, time: 'Uppdaterad ' + this.nowTime() }) : f) : this.state.flags;
     this.setState({ notes, flags });
+  }
+  threadSay(threadId, msg, forElev) {
+    const s = this.state;
+    const threads = s.threads.map((t) => t.id === threadId ? Object.assign({}, t, { msgs: t.msgs.concat([msg]), newForElev: forElev }) : t);
+    const th = s.threads.find((t) => t.id === threadId);
+    const flags = forElev ? s.flags : s.flags.map((f) => f.id === th.flagId ? Object.assign({}, f, { isNew: true, time: 'Nytt svar ' + this.nowTime() }) : f);
+    this.setState({ threads, flags });
   }
   update(id, patch) { this.setState({ flags: this.state.flags.map((f) => f.id === id ? Object.assign({}, f, patch) : f) }); }
   decide(id, d) { const decisions = Object.assign({}, this.state.decisions); if (d) decisions[id] = d; else delete decisions[id]; this.setState({ decisions }); }
@@ -775,6 +1080,32 @@ class Component extends DCLogic {
   }
   renderVals() {
     const s = this.state;
+    const SUBJ = {
+      ma: { name: 'Matematik 2c', teacher: 'Johan Ek', color: '#1F4FD8', soft: '#EEF3FF', attend: 91,
+        areas: ['Ekvationer och ekvationssystem', 'Andragradsfunktioner och deras grafer', 'Geometri, till exempel likformighet', 'Statistik och att tolka data'],
+        levels: ['Lösa enklare uppgifter med vanliga metoder och visa hur du tänker i enkla steg.', 'Lösa uppgifter i flera steg och förklara tydligt hur och varför du löser dem så.', 'Lösa svåra och nya problem, välja egna metoder och resonera om varför de fungerar.'] },
+      fy: { name: 'Fysik 1', teacher: 'Omar Haddad', color: '#1E6B3A', soft: '#EEF8F1', attend: 96,
+        areas: ['Rörelse och krafter', 'Energi och arbete', 'Elektricitet', 'Att planera och genomföra experiment'],
+        levels: ['Genomföra enkla experiment och beskriva vad som händer med fysikens begrepp.', 'Planera experiment, tolka resultaten och förklara dem med fysikaliska samband.', 'Utvärdera experiment, se felkällor och resonera kring olika förklaringar.'] },
+      sv: { name: 'Svenska 2', teacher: 'Eva Ström', color: '#7A2E8E', soft: '#F8EFFA', attend: 98,
+        areas: ['Läsa och analysera skönlitteratur', 'Skriva utredande texter', 'Muntlig framställning', 'Språkets variation'],
+        levels: ['Läsa texter och återge innehållet, och skriva en text som går att följa.', 'Analysera texter med egna exempel och skriva en tydlig och väl ordnad text.', 'Göra fördjupade analyser och skriva en nyanserad text med egen röst.'] },
+      en: { name: 'Engelska 6', teacher: 'Lina Ali', color: '#B3471B', soft: '#FDF1EB', attend: 88,
+        areas: ['Läsa och lyssna på engelska i olika genrer', 'Skriva argumenterande texter', 'Muntliga diskussioner', 'Kultur och samhälle i engelskspråkiga länder'],
+        levels: ['Förstå huvudinnehållet och uttrycka dig begripligt i tal och skrift.', 'Förstå detaljer och uttrycka dig tydligt och med viss variation.', 'Förstå nyanser och uttrycka dig säkert, varierat och anpassat till mottagaren.'] },
+      ke: { name: 'Kemi 1', teacher: 'Maria Lund', color: '#0E6E78', soft: '#ECF7F8', attend: 94,
+        areas: ['Atomer, joner och kemisk bindning', 'Kemiska reaktioner', 'Syror och baser', 'Laborationer och säkerhet'],
+        levels: ['Beskriva kemiska begrepp och genomföra laborationer enligt instruktion.', 'Förklara samband mellan begrepp och dra slutsatser av laborationer.', 'Använda begreppen i nya situationer och värdera resultat och metoder.'] }
+    };
+    const SUBJ_KEYS = ['ma', 'fy', 'sv', 'en', 'ke'];
+    const NAME2KEY = { 'Matematik 2c': 'ma', 'Fysik 1': 'fy', 'Svenska 2': 'sv', 'Engelska 6': 'en', 'Kemi 1': 'ke' };
+    const subjFlags = (k) => ({ isMa: k === 'ma', isFy: k === 'fy', isSv: k === 'sv', isEn: k === 'en', isKe: k === 'ke' });
+    const subjLook = (k) => Object.assign({ color: SUBJ[k].color, soft: SUBJ[k].soft, bg: SUBJ[k].soft, border: SUBJ[k].soft, bar: SUBJ[k].color, fg: '#1B2230', hasSubj: true }, subjFlags(k));
+    const MISSED = [
+      { id: 'm-ma', subj: 'ma', date: 'tis 25 nov', topic: 'Andragradsekvationer och pq-formeln', items: ['Titta på lärarens genomgång (film, 12 min)', 'Gör uppgift 3.12–3.15', 'Läs sida 108–110 i boken'] },
+      { id: 'm-en', subj: 'en', date: 'fre 21 nov', topic: 'Så bygger du upp en argumenterande text', items: ['Läs exempeltexten som läraren har lagt upp', 'Skriv en disposition till din egen text'] }
+    ];
+    const missedLeft = (m) => m.items.filter((_, i) => !s.missedDone[m.id + i]).length;
     const P = {
       akut: { label: 'Akut', color: '#B42318', soft: '#FFF1F0' },
       viktig: { label: 'Viktigt', color: '#C2410C', soft: '#FFF5EB' },
@@ -788,7 +1119,7 @@ class Component extends DCLogic {
     const unread = live.filter((m) => m.unread);
     const top = unread.reduce((b, m) => (!b || rank[m.prio] > rank[b.prio]) ? m : b, null);
     const openInfo = () => this.setState({ tab: 'info', info: s.info.map((m) => Object.assign({}, m, { unread: false, seen: m.unread })) });
-    const tabs = [['idag', 'Idag'], ['kal', 'Kalender'], ['info', 'Info'], ['franvaro', 'Frånvaro'], ['sag', 'Säg till']].map(([id, label]) => {
+    const tabs = [['idag', 'Idag'], ['amnen', 'Ämnen'], ['kal', 'Kalender'], ['info', 'Info'], ['franvaro', 'Frånvaro'], ['sag', 'Säg till']].map(([id, label]) => {
       const on = s.tab === id;
       const infoAlert = id === 'info' && top && !on;
       return {
@@ -797,9 +1128,13 @@ class Component extends DCLogic {
         cls: infoAlert && top.prio === 'akut' ? 'glow' : '',
         hasBadge: !!infoAlert, badge: unread.length, badgeBg: top ? P[top.prio].color : '#1F4FD8',
         dotCls: infoAlert && top.prio !== 'vanlig' ? 'blink' : '',
-        go: id === 'info' ? openInfo : () => this.setState({ tab: id })
+        go: id === 'info' ? openInfo : (id === 'amnen' ? () => this.setState({ tab: 'amnen', subj: null }) : () => this.setState({ tab: id }))
       };
     });
+    const newReplies = s.threads.filter((t) => t.newForElev).length;
+    const ICONK = { idag: 'iIdag', amnen: 'iAm', kal: 'iKal', info: 'iInfo', franvaro: 'iFr', sag: 'iSag' };
+    ['idag', 'amnen', 'kal', 'info', 'franvaro', 'sag'].forEach((id, i) => { tabs[i][ICONK[id]] = true; });
+    if (newReplies && s.tab !== 'sag') Object.assign(tabs[5], { hasBadge: true, badge: newReplies, badgeBg: '#1F4FD8', ring: '#1F4FD8', bg: '#F2F6FF', fg: '#1F4FD8', dotCls: 'blink' });
     const allCollapsed = live.length > 0 && live.every((m) => s.collapsed[m.id]);
     const toggleAllInfo = () => { const c = {}; if (!allCollapsed) live.forEach((m) => { c[m.id] = true; }); this.setState({ collapsed: c }); };
     const infoList = live.map((m) => ({
@@ -813,14 +1148,14 @@ class Component extends DCLogic {
       label: P[k].label, color: P[k].color, bg: s.infoPrio === k ? P[k].color : '#fff', fg: s.infoPrio === k ? '#fff' : P[k].color,
       pick: () => this.setState({ infoPrio: k, posted: false })
     }));
-    const prioHelp = { vanlig: 'Visas med en blå siffra på Info-fliken.', viktig: 'Info-fliken lyser orange med blinkande siffra och en banner överst.', akut: 'Röd banner som pulserar och röd blinkande Info-flik tills eleven har läst.' }[s.infoPrio];
+    const prioHelp = { vanlig: 'Visas med en blå siffra på Info-fliken.', viktig: 'Info-fliken lyser orange med blinkande siffra.', akut: 'Röd banner som pulserar och röd blinkande Info-flik tills eleven har läst.' }[s.infoPrio];
     const postInfo = () => {
       if (!s.infoTitle.trim()) return;
       const ul = { 2: '2 dec', 9: '9 dec', 33: '2 jan' };
       const m = { id: 'i' + s.n, prio: s.infoPrio, unread: true, date: 'Just nu ' + this.nowTime(), from: 'Rektor', title: s.infoTitle.trim(), text: s.infoText.trim(), untilDay: s.infoUntil, until: ul[s.infoUntil] };
       this.setState({ info: [m].concat(s.info.map((x) => Object.assign({}, x, { seen: false }))), infoTitle: '', infoText: '', posted: true, n: s.n + 1 });
     };
-    const showBanner = !!top && rank[top.prio] >= 2 && s.tab !== 'info';
+    const showBanner = !!top && top.prio === 'akut' && s.tab !== 'info';
 
     // Provkrockar
     const baseLoad = { 49: ['Prov Fysik 1 (ons)', 'Labbrapport Fysik 1 (fre)'], 50: ['Prov Svenska 2 (mån)', 'Inlämning Engelska 6 (tis)', 'Prov Kemi 1 (tor)'], 51: ['Muntlig redovisning Svenska 2 (ons)'] };
@@ -849,6 +1184,7 @@ class Component extends DCLogic {
     const stTxt = { sent: ['Skickat till ', '#163A9E'], ack: ['Läraren har sett det', '#1E6B3A'], approved: ['Godkänd som giltig frånvaro', '#1E6B3A'] };
     const week = days.map(([day, date]) => {
       const items = (schoolEv[day] || []).map(([time, title]) => ({ time, title, bg: '#F4F6FA', bar: '#9AA6BD', hasNote: false, note: '', noteFg: '' }))
+        .concat(s.homework.filter((h) => h.due === day).map((h) => { const k = NAME2KEY[h.subj]; return { time: '', title: 'Läxa: ' + h.title + ' (' + h.subj + ')', bg: SUBJ[k].soft, bar: SUBJ[k].color, hasNote: h.done, note: h.done ? 'Klar' : '', noteFg: '#1E6B3A' }; }))
         .concat(s.cal.filter((e) => e.day === day).map((e) => {
           const L = lessonByDay[day];
           const st = e.notify ? stTxt[e.status || 'sent'] : null;
@@ -902,10 +1238,10 @@ class Component extends DCLogic {
     });
     const cnt = (k) => Object.values(s.suggSt).filter((v) => v === k).length;
     const schedule = [
-      { time: '08:15', name: 'Svenska 2', sub: 'Sal B204', bg: '#F4F6FA', border: '#F4F6FA', fg: '#1B2230' },
-      { time: '09:40', name: 'Fysik 1', sub: 'Labbsal L1', bg: '#F4F6FA', border: '#F4F6FA', fg: '#1B2230' },
-      { time: '11:00', name: 'Lunch + håltimme 3 h', sub: 'Lång lucka – tips: studieytan på plan 2 är öppen', bg: '#FEF3E2', border: '#F3C98B', fg: '#8A4B0F' },
-      { time: '14:40', name: 'Matematik 2c', sub: 'Sal A112', bg: '#F4F6FA', border: '#F4F6FA', fg: '#1B2230' }
+      Object.assign({ time: '08:15', name: 'Svenska 2', sub: 'Sal B204 · Eva Ström' }, subjLook('sv')),
+      Object.assign({ time: '09:40', name: 'Fysik 1', sub: 'Labbsal L1 · Omar Haddad' }, subjLook('fy')),
+      { time: '11:00', name: 'Lunch + håltimme 3 h', sub: 'Lång lucka – tips: studieytan på plan 2 är öppen', bg: '#FEF3E2', border: '#F3C98B', bar: '#D9822B', fg: '#8A4B0F', hasSubj: false },
+      Object.assign({ time: '14:40', name: 'Matematik 2c', sub: 'Sal A112 · Johan Ek' }, subjLook('ma'))
     ];
     const opts = ['Sjuk', 'Lång håltimme', 'Mår dåligt', 'Läkare/tandläkare', 'Annat'];
     const decTexts = { giltig: ['Läraren har markerat frånvaron som giltig', '#E7F5EC', '#1E6B3A'], ogiltig: ['Läraren har markerat frånvaron som ogiltig', '#FDECEC', '#8F1D16'], stod: ['Din lärare erbjuder ett stödpass – tor 15:00, sal A112', '#E6ECFB', '#163A9E'] };
@@ -977,6 +1313,66 @@ class Component extends DCLogic {
         ack: () => this.noteStatus(n.id, 'johan', 'ack'), report: () => this.noteStatus(n.id, 'johan', 'report') };
     });
     const notesNew = myNotes.filter((n) => n.open).length;
+    const STAFF_NAME = { psyk: 'Sara Holm, skolpsykolog', rektor: 'Anna Berg, rektor', lesson: 'Johan Ek, lärare' };
+    const bubble = (m, mine) => ({ who: m.who, time: m.time, text: m.text, align: mine ? 'flex-end' : 'flex-start', bg: mine ? '#1F4FD8' : '#EEF1F5', fg: mine ? '#fff' : '#1B2230' });
+    const threadFor = (f) => {
+      const th = f.threadId && s.threads.find((t) => t.id === f.threadId);
+      if (!th) return { hasThread: false };
+      return {
+        hasThread: true, threadAnon: !!th.anon, replyId: 'rp-' + f.id, replyDraft: s.replies[f.id] || '',
+        tmsgs: th.msgs.map((m) => bubble(Object.assign({}, m, { who: m.from === 'elev' ? (th.anon ? 'Anonym elev' : 'Alva') : 'Du' }), m.from !== 'elev')),
+        setReply: (e) => { const r = Object.assign({}, s.replies); r[f.id] = e.target.value; this.setState({ replies: r }); },
+        sendReply: () => { const txt = (s.replies[f.id] || '').trim(); if (!txt) return; const r = Object.assign({}, s.replies); r[f.id] = '';
+          this.setState({ replies: r }); this.threadSay(th.id, { from: 'skola', who: STAFF_NAME[role], text: txt, time: this.nowTime() }, true); }
+      };
+    };
+    const ADULTS = [['sara', 'Sara Holm', 'Skolpsykolog', 'SH', 'psyk'], ['johan', 'Johan Ek', 'Lärare i matematik', 'JE', 'lesson'], ['anna', 'Anna Berg', 'Rektor', 'AB', 'rektor']];
+    const adultOf = (id) => ADULTS.find((a) => a[0] === id);
+    const T = s.trusted ? adultOf(s.trusted) : null;
+    const talkMine = s.talk && s.trusted && s.talk.to === s.trusted;
+    const viewRole = s.staffTab;
+    const talkCards = s.talk && adultOf(s.talk.to)[4] === viewRole ? [{
+      student: 'Alva Svensson', time: 'kl. ' + s.talk.time, open: s.talk.status === 'pending', done: s.talk.status === 'booked',
+      doneText: 'Bokat ' + (s.talk.slot || '').toLowerCase() + ' – Alva har fått beskedet', cls: s.talk.status === 'pending' ? 'glow' : '',
+      slots: ['I dag 14:00', 'I morgon 10:00', 'I morgon 12:30'].map((label) => ({ label, pick: () => this.setState({ talk: Object.assign({}, s.talk, { status: 'booked', slot: label }) }) }))
+    }] : [];
+    const talkFor = (r) => (s.talk && s.talk.status === 'pending' && adultOf(s.talk.to)[4] === r) ? 1 : 0;
+    const HELP = {
+      idag: ['Överst under "Viktigast nu" ser du det du ska göra först. Tryck på det för att komma dit.', 'Här ser du dagens schema. Varje ämne har en egen färg.', 'Under "Mina läxor" ser du vad du ska göra och till när. Tryck "Markera som klar" när du är färdig.', 'Längst ner ser du veckans lunch.'],
+      amnen: ['Varje ämne har en egen färg och bild.', 'Tryck på ett ämne för att se vad du har missat, dina läxor och vad som krävs för betyg.', 'Bocka av det du har gjort, så ser du hur mycket som är kvar.'],
+      kal: ['Tryck på + Lägg till.', 'Skriv vad det är och välj dag och tid.', 'Missar du en lektion? Slå på "Skicka till läraren" (blå = på).', 'Tryck Spara.'],
+      info: ['Här kommer meddelanden från skolan.', 'Röd = akut, orange = viktigt, blå = information, grön = något skolan har ändrat tack vare er.', 'Tryck på en rubrik för att minimera den.'],
+      franvaro: ['Här ser du din frånvaro.', 'Står det "Orsak saknas"? Tryck på den orsak som stämmer.', 'Din orsak hjälper skolan att bli bättre, till exempel med schemat.'],
+      sag: ['Välj en trygg vuxen. Tryck "Jag vill prata med …" när du behöver.', 'Vill du hellre skriva? Välj vad det gäller och berätta om du vill.', 'Välj om du vill vara anonym (blå = anonym).', 'Tryck Skicka. Svaret kommer under "Dina ärenden", även om du är anonym.']
+    };
+    const SHELP = {
+      psyk: ['Här kommer bara signaler om psykisk ohälsa. Ingen annan ser dem.', 'Tryck "Jag tar ärendet" och svara eleven i dialogen, även om eleven är anonym.', 'Vill du att lärare ska vara uppmärksamma? Tryck "Be lärare vara uppmärksamma". Inga detaljer delas.'],
+      rektor: ['Överst finns förbättringsförslag. Tryck "Planera åtgärd" och sedan "Markera genomförd". Eleverna får då ett tack.', 'Under dem finns kränkningar och trygghet. Kränkningar måste utredas. Svara eleven i dialogen.', 'I rutan "Skicka information till elever" skickar du meddelanden och väljer hur viktiga de är.'],
+      lesson: ['Lila notiser kommer från skolpsykologen. Tryck "Kvittera" eller "Jag har märkt något".', 'Ge läxa: skriv vad eleverna ska göra, välj dag och tryck Skicka. Du ser hur många som är klara.', 'Lägg in prov här. Appen varnar om klassen redan har många prov den veckan.', 'Hantera frånvaro med Giltig, Ogiltig eller Erbjud stödpass.']
+    };
+    const DUE_LABEL = { 'Ons': 'ons 3 dec', 'Tor': 'tor 4 dec', 'Fre': 'fre 5 dec', 'Mån2': 'mån 8 dec' };
+    const DUE_ORDER = { 'Ons': 3, 'Tor': 4, 'Fre': 5, 'Mån2': 8 };
+    const hwMapped = s.homework.slice().sort((a, b) => (a.done - b.done) || (DUE_ORDER[a.due] - DUE_ORDER[b.due])).map((h) => ({
+        key: NAME2KEY[h.subj], subj: h.subj, color: SUBJ[NAME2KEY[h.subj]].color, title: h.title, desc: h.desc, hasDesc: !!h.desc, from: h.from, dueLabel: DUE_LABEL[h.due], isNew: !!h.isNew && !h.done,
+        dueBg: h.done ? '#EEF1F5' : (DUE_ORDER[h.due] <= 4 ? '#FEF3E2' : '#EEF1F5'), dueFg: h.done ? '#4A5263' : (DUE_ORDER[h.due] <= 4 ? '#8A4B0F' : '#3A4150'),
+        border: h.done ? '#B9DEC6' : (h.isNew ? '#1F4FD8' : '#D5DAE3'), bg: h.done ? '#F1F9F3' : '#fff', strike: h.done ? 'line-through' : 'none',
+        pressed: h.done ? 'true' : 'false', btnLabel: h.done ? 'Klar! Tryck för att ångra' : 'Markera som klar',
+        btnBg: h.done ? '#1E6B3A' : '#fff', btnFg: h.done ? '#fff' : '#1E6B3A', btnBorder: '#1E6B3A',
+        toggle: () => this.setState({ homework: s.homework.map((x) => x.id === h.id ? Object.assign({}, x, { done: !x.done, isNew: false }) : x) })
+    }));
+    const prioList = [];
+    const RED = { color: '#B42318', soft: '#FFF5F4' }, BLUE = { color: '#1F4FD8', soft: '#F2F6FF' }, GREEN = { color: '#1E6B3A', soft: '#F1F9F3' };
+    const P0 = (o, look) => Object.assign({ hasSubj: false, noSubj: true }, look, o);
+    const PS = (o, k) => Object.assign({ hasSubj: true, noSubj: false, color: SUBJ[k].color, soft: SUBJ[k].soft }, subjFlags(k), o);
+    if (unread.some((m) => m.prio === 'akut')) prioList.push(P0({ title: 'Akut meddelande från skolan', sub: 'Tryck för att läsa', go: openInfo }, RED));
+    if (newReplies) prioList.push(P0({ title: 'Nytt svar på ditt ärende', sub: 'Skolan har svarat dig under Säg till', go: () => this.setState({ tab: 'sag' }) }, BLUE));
+    if (s.talk && s.talk.status === 'booked') prioList.push(P0({ title: 'Samtal ' + s.talk.slot.toLowerCase(), sub: 'Med din trygga vuxna', go: () => this.setState({ tab: 'sag' }) }, GREEN));
+    MISSED.forEach((m) => { const n = missedLeft(m); if (n) prioList.push(PS({ title: 'Ta igen ' + SUBJ[m.subj].name, sub: 'Du missade ' + m.date + ' – ' + n + (n === 1 ? ' sak' : ' saker') + ' kvar', go: () => this.setState({ tab: 'amnen', subj: m.subj, sdTab: 'missat' }) }, m.subj)); });
+    s.homework.filter((h) => !h.done).sort((a, b) => DUE_ORDER[a.due] - DUE_ORDER[b.due]).slice(0, 2).forEach((h) => { const k = NAME2KEY[h.subj];
+      prioList.push(PS({ title: 'Läxa i ' + SUBJ[k].name + ' till ' + DUE_LABEL[h.due], sub: h.title, go: () => this.setState({ tab: 'amnen', subj: k, sdTab: 'laxor' }) }, k)); });
+    if (!s.reasons.a1) prioList.push(P0({ title: 'Ange orsak till frånvaro', sub: 'Matematik 2c tis 25 nov saknar orsak', go: () => this.setState({ tab: 'franvaro' }) }, { color: '#8A4B0F', soft: '#FFF8EE' }));
+    prioList.splice(4);
+    const num = (arr) => arr.map((text, i) => ({ n: i + 1, text }));
     const flags = mine.map((f) => {
       const L = lvl[f.level];
       const handled = f.status !== 'Ej hanterad' && f.status !== 'Öppen';
@@ -992,7 +1388,8 @@ class Component extends DCLogic {
         statusFg: handled ? '#1E6B3A' : (f.level === 'akut' ? '#B42318' : '#4A5263'),
         take: () => this.update(f.id, { status: f.kind === 'Psykisk ohälsa' ? 'Hanteras av skolpsykolog (demo)' : 'Hanteras av rektor (demo)', isNew: false }),
         inform: () => this.update(f.id, { informedAt: this.nowTime() }),
-        ...vigilFor(f)
+        ...vigilFor(f),
+        ...threadFor(f)
       });
     });
     const order = ['Sjuk', 'Lång håltimme', 'Mår dåligt', 'Läkare/tandläkare', 'Ej angiven'];
@@ -1018,7 +1415,7 @@ class Component extends DCLogic {
     const gapIds = students.filter((st) => st.reason === 'Lång håltimme').map((st) => st.id);
     const leftCount = students.filter((st) => !s.decisions[st.id]).length;
     const akutCount = akutFor(role);
-    const staffTabs = [['psyk', 'Skolpsykolog: mående', akutFor('psyk'), '#4A2D7A'], ['rektor', 'Rektor: förbättring och trygghet', akutFor('rektor') + cnt('ny'), '#B42318'], ['lesson', 'Lärare: frånvaro', leftCount + plannedNew + notesNew, '#D9822B']].map(([id, label, count, badge]) => ({
+    const staffTabs = [['psyk', 'Skolpsykolog: mående', akutFor('psyk') + talkFor('psyk'), '#4A2D7A'], ['rektor', 'Rektor: förbättring och trygghet', akutFor('rektor') + cnt('ny') + talkFor('rektor'), '#B42318'], ['lesson', 'Lärare: frånvaro', leftCount + plannedNew + notesNew + talkFor('lesson'), '#D9822B']].map(([id, label, count, badge]) => ({
       label, count, badgeBg: count ? badge : '#9AA6BD',
       bg: s.staffTab === id ? '#fff' : 'transparent', fg: s.staffTab === id ? '#1B2230' : '#4A5263',
       shadow: s.staffTab === id ? '0 1px 3px rgba(20,30,50,0.15)' : 'none',
@@ -1030,8 +1427,66 @@ class Component extends DCLogic {
     }));
     return {
       modeTabs, isElevMode: s.mode === 'elev', isPersonalMode: s.mode === 'personal',
-      resetDemo: () => { try { localStorage.removeItem('elevappen-demo-v1'); } catch (e) {} location.reload(); },
-      myNotes,
+      resetDemo: () => { try { localStorage.removeItem('elevappen-demo-v3'); } catch (e) {} location.reload(); },
+      myNotes, talkCards,
+      isAmnen: s.tab === 'amnen', subjList: !s.subj, subjDetail: !!s.subj,
+      closeSubj: () => this.setState({ subj: null }),
+      subjects: SUBJ_KEYS.map((k) => {
+        const S = SUBJ[k]; const hwN = s.homework.filter((h) => NAME2KEY[h.subj] === k && !h.done).length;
+        const misN = MISSED.filter((m) => m.subj === k).reduce((t, m) => t + missedLeft(m), 0);
+        const chips = [];
+        if (misN) chips.push({ text: misN + ' att ta igen', bg: '#FDECEC', fg: '#8F1D16' });
+        if (hwN) chips.push({ text: hwN + (hwN === 1 ? ' läxa' : ' läxor'), bg: '#FEF3E2', fg: '#8A4B0F' });
+        if (!misN && !hwN) chips.push({ text: 'Allt klart', bg: '#E7F5EC', fg: '#1E6B3A' });
+        return Object.assign({ name: S.name, teacher: S.teacher, color: S.color, soft: S.soft, chips, open: () => this.setState({ subj: k, sdTab: misN ? 'missat' : (hwN ? 'laxor' : 'betyg') }) }, subjFlags(k));
+      }),
+      sd: s.subj ? Object.assign({ name: SUBJ[s.subj].name, teacher: SUBJ[s.subj].teacher, teacherFirst: SUBJ[s.subj].teacher.split(' ')[0], color: SUBJ[s.subj].color, attend: SUBJ[s.subj].attend }, subjFlags(s.subj)) : {},
+      sdTabs: [['missat', 'Missat'], ['laxor', 'Läxor'], ['betyg', 'Vad krävs?']].map(([id, label]) => ({ label, bg: s.sdTab === id ? (s.subj ? SUBJ[s.subj].color : '#1F4FD8') : 'transparent', fg: s.sdTab === id ? '#fff' : '#3A4150', go: () => this.setState({ sdTab: id }) })),
+      sdShowMissed: s.sdTab === 'missat', sdShowHw: s.sdTab === 'laxor', sdShowGrade: s.sdTab === 'betyg',
+      sdMissed: MISSED.filter((m) => m.subj === s.subj).map((m) => ({ date: m.date, topic: m.topic, left: missedLeft(m),
+        items: m.items.map((text, i) => { const done = !!s.missedDone[m.id + i]; return { text, pressed: done ? 'true' : 'false', strike: done ? 'line-through' : 'none',
+          bg: done ? '#F1F9F3' : '#fff', border: done ? '#B9DEC6' : '#D5DAE3', boxBg: done ? '#1E6B3A' : '#fff', boxBorder: done ? '#1E6B3A' : '#9AA6BD',
+          toggle: () => { const d = Object.assign({}, s.missedDone); d[m.id + i] = !done; this.setState({ missedDone: d }); } }; }) })),
+      sdNoMissed: !MISSED.some((m) => m.subj === s.subj),
+      sdAreas: s.subj ? SUBJ[s.subj].areas : [],
+      sdLevels: s.subj ? [['E', 'För betyget E behöver du kunna', '#4A5263', '#F4F6FA'], ['C', 'För betyget C behöver du kunna', '#1E6B3A', '#EEF8F1'], ['A', 'För betyget A behöver du kunna', SUBJ[s.subj].color, SUBJ[s.subj].soft]].map(([grade, title, color, bg], i) => ({ grade, title, color, bg, text: SUBJ[s.subj].levels[i] })) : [],
+      prio: prioList, prioEmpty: prioList.length === 0,
+
+      hwLeft: s.homework.filter((h) => !h.done).length,
+      hwStudent: hwMapped,
+      sdHw: hwMapped.filter((h) => h.key === s.subj), sdNoHw: !hwMapped.some((h) => h.key === s.subj),
+      hwTitle: s.hwTitle, hwDesc: s.hwDesc,
+      setHwTitle: (e) => this.setState({ hwTitle: e.target.value, hwGiven: false }),
+      setHwDesc: (e) => this.setState({ hwDesc: e.target.value }),
+      hwDueOpts: ['Ons', 'Tor', 'Fre', 'Mån2'].map((d) => ({ label: DUE_LABEL[d], border: s.hwDue === d ? '#1F4FD8' : '#C3CAD6', bg: s.hwDue === d ? '#1F4FD8' : '#fff', fg: s.hwDue === d ? '#fff' : '#1B2230', pick: () => this.setState({ hwDue: d }) })),
+      giveHwBg: s.hwTitle.trim() ? '#1F4FD8' : '#9AA6BD', hwGiven: s.hwGiven,
+      giveHw: () => { if (!s.hwTitle.trim()) return; const h = { id: 'hw' + s.n, subj: 'Matematik 2c', title: s.hwTitle.trim(), desc: s.hwDesc.trim(), due: s.hwDue, from: 'Johan Ek', done: false, others: 0, mine: true, isNew: true };
+        this.setState({ homework: s.homework.concat([h]), hwTitle: '', hwDesc: '', hwGiven: true, n: s.n + 1 }); },
+      hwTeacher: s.homework.filter((h) => h.mine).map((h) => { const c = h.others + (h.done ? 1 : 0); return { title: h.title, dueLabel: DUE_LABEL[h.due], doneCount: c, pct: Math.round(100 * c / 28), alva: h.done ? 'klar' : 'inte klar än' }; }),
+
+      helpOn: !s.helpHidden[s.tab], helpSteps: num(HELP[s.tab]),
+      showHelp: () => { const h = Object.assign({}, s.helpHidden); h[s.tab] = false; this.setState({ helpHidden: h }); },
+      hideHelp: () => { const h = Object.assign({}, s.helpHidden); h[s.tab] = true; this.setState({ helpHidden: h }); },
+      staffHelpOn: !s.staffHelpHidden[s.staffTab], staffHelpOff: !!s.staffHelpHidden[s.staffTab], staffHelp: num(SHELP[s.staffTab]),
+      showStaffHelp: () => { const h = Object.assign({}, s.staffHelpHidden); h[s.staffTab] = false; this.setState({ staffHelpHidden: h }); },
+      hideStaffHelp: () => { const h = Object.assign({}, s.staffHelpHidden); h[s.staffTab] = true; this.setState({ staffHelpHidden: h }); },
+      noTrusted: !T, hasTrusted: !!T,
+      adults: ADULTS.map((a) => ({ name: a[1], role: a[2], initials: a[3], pick: () => this.setState({ trusted: a[0] }) })),
+      trustedName: T ? T[1] : '', trustedRole: T ? T[2] : '', trustedInitials: T ? T[3] : '', trustedFirst: T ? T[1].split(' ')[0] : '',
+      changeTrusted: () => this.setState({ trusted: null, talk: null }),
+      canAskTalk: !!T && !talkMine, talkPending: !!talkMine,
+      askTalk: () => this.setState({ talk: { to: s.trusted, time: this.nowTime(), status: 'pending' } }),
+      talkStatus: talkMine ? (s.talk.status === 'booked' ? (T[1].split(' ')[0] + ': Vi ses ' + s.talk.slot.toLowerCase() + '. Välkommen!') : (T[1].split(' ')[0] + ' har fått din förfrågan och hör av sig.')) : '',
+      hasThreads: s.threads.length > 0,
+      threads: s.threads.map((th) => ({
+        cat: th.cat, isNew: !!th.newForElev, border: th.newForElev ? '#1F4FD8' : '#E3E7EE',
+        anonLabel: th.anon ? 'Du är anonym' : 'Skickat med ditt namn',
+        msgs: th.msgs.map((m) => bubble(Object.assign({}, m, { who: m.from === 'elev' ? 'Du' : m.who }), m.from === 'elev')),
+        inputId: 'el-' + th.id, draft: s.drafts[th.id] || '',
+        setDraft: (e) => { const d = Object.assign({}, s.drafts); d[th.id] = e.target.value; this.setState({ drafts: d }); },
+        send: () => { const txt = (s.drafts[th.id] || '').trim(); if (!txt) return; const d = Object.assign({}, s.drafts); d[th.id] = '';
+          this.setState({ drafts: d }); this.threadSay(th.id, { from: 'elev', text: txt, time: this.nowTime() }, false); }
+      })),
       tabs, schedule, absences, cats, flags, bars, total, staffTabs, lessonRows, leftCount,
       gapStudents: gapIds.length,
       approveAllGap: () => { const decisions = Object.assign({}, s.decisions); gapIds.forEach((id) => { if (!decisions[id]) decisions[id] = 'giltig'; }); this.setState({ decisions }); },
@@ -1093,7 +1548,7 @@ class Component extends DCLogic {
 }
 
 comp = new Component({});
-const STORE_KEY = 'elevappen-demo-v1';
+const STORE_KEY = 'elevappen-demo-v3';
 try { const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (saved && typeof saved === 'object') Object.assign(comp.state, saved); } catch (e) {}
 const _render = render;
 render = function () { _render(); try { localStorage.setItem(STORE_KEY, JSON.stringify(comp.state)); } catch (e) {} };
